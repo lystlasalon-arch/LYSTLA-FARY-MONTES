@@ -644,6 +644,51 @@
             color: var(--muted);
         }
 
+        .calendar-toolbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 18px 0;
+        }
+        .calendar-toolbar input {
+            min-width: 150px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+        }
+        .calendar-day-title { margin: 16px 0 10px; }
+        .calendar-slots-panel {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+        .calendar-slots-panel h3 { margin: 0 0 6px; }
+        .calendar-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 7px;
+        }
+        .media-optional {
+            border-top: 1px solid var(--border);
+            margin-top: 14px;
+            padding-top: 12px;
+        }
+        .media-optional summary {
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 5px 0;
+        }
+        #reschedule-modal .modal-content { width: min(460px, 100%); }
+        #reschedule-modal .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 18px;
+        }
     </style>
 
 </head>
@@ -763,15 +808,9 @@
         ========================================= -->
 
         <div class="notice">
-
-            <strong>
-                Acceso protegido por Supabase.
-            </strong>
-
-            La sesión de administrador ya se valida con Supabase.
-            Los módulos todavía guardan cambios solamente en este navegador.
-            No ingreses datos reales de clientes hasta conectar las tablas.
-
+            <strong>Administración del salón</strong>
+            Confirma y organiza reservaciones, actualiza servicios y productos,
+            y administra las promociones que aparecen en la tienda.
         </div>
 
 
@@ -816,12 +855,12 @@
             <article class="metric">
 
                 <div class="metric-label">
-                    Pedidos nuevos
+                    Servicios activos
                 </div>
 
                 <div
                     class="metric-value"
-                    id="metric-orders"
+                    id="metric-services"
                 >
                     —
                 </div>
@@ -832,7 +871,7 @@
             <article class="metric">
 
                 <div class="metric-label">
-                    Alertas
+                    Productos por agotarse
                 </div>
 
                 <div
@@ -866,7 +905,7 @@
                 data-tab="agenda"
                 type="button"
             >
-                Agenda
+                Reservaciones
             </button>
 
             <button
@@ -893,15 +932,7 @@
                 Promociones
             </button>
 
-            <button
-                class="tab"
-                data-tab="configuracion"
-                type="button"
-            >
-                Configuración
-            </button>
-
-        </nav>
+            </nav>
 
 
         <!-- =========================================
@@ -918,17 +949,10 @@
                 <div class="panel-header">
 
                     <h2>
-                        Mi agenda de hoy
+                        Reservaciones de hoy
                     </h2>
 
-                    <button
-                        class="btn"
-                        type="button"
-                        data-new="appointment"
-                        hidden
-                    >
-                        + Cita
-                    </button>
+                    
 
                 </div>
 
@@ -953,76 +977,49 @@
         </section>
 
 
-        <!-- =========================================
-             20. MÓDULO DE AGENDA
+                <!-- =========================================
+             20. RESERVACIONES Y CALENDARIO
         ========================================= -->
 
-        <section
-            id="view-agenda"
-            class="view"
-            hidden
-        >
-
+        <section id="view-agenda" class="view" hidden>
             <div class="panel">
-
                 <div class="panel-header">
-
-                    <h2>
-                        Agenda de citas
-                    </h2>
-
-                    <button
-                        class="btn"
-                        type="button"
-                        data-new="appointment"
-                    >
-                        + Nueva cita
-                    </button>
-
+                    <h2>Reservaciones</h2>
+                    <button type="button" class="btn light" id="lyistla-refresh">Actualizar</button>
                 </div>
-
-
+                <p class="muted small">
+                    Revisa las solicitudes, confirma, reprograma o cancela.
+                    Las reservaciones pendientes ya ocupan su horario.
+                </p>
                 <div class="field" hidden>
-
-                    <label for="agenda-date">
-                        Consultar fecha
-                    </label>
-
-                    <input
-                        type="date"
-                        id="agenda-date"
-                    >
-
+                    <label for="agenda-date">Fecha anterior</label>
+                    <input type="date" id="agenda-date">
                 </div>
-
-
                 <div id="agenda-list" hidden></div>
-                <section style="margin-top:24px;border-top:1px solid #ddd;padding-top:18px">
-                    <h3>Agenda de Fary · Citas y horarios</h3>
-                    <p>Selecciona el día: aquí aparecen juntas las citas y sus horarios ocupados. Una solicitud pendiente ya aparta el espacio.</p>
-                    <button type="button" class="btn light" id="lyistla-refresh">Actualizar citas</button>
-                    <div id="lyistla-live-agenda" aria-live="polite">Inicia sesión para cargar la agenda.</div>
-                    <h4 style="margin-bottom:6px">Horarios del día</h4>
-                    <p style="font-size:13px;margin:0 0 10px">Toca una cita para ver sus acciones o un horario libre para bloquearlo. Los horarios especiales también se muestran.</p>
-                    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-                        <button type="button" class="btn light" id="lyistla-prev-day" aria-label="Día anterior">‹</button>
-                        <input id="lyistla-calendar-day" type="date" aria-label="Día del calendario">
-                        <button type="button" class="btn light" id="lyistla-next-day" aria-label="Día siguiente">›</button>
-                        <button type="button" class="btn light" id="lyistla-block-day">Bloquear día completo</button>
-                        <button type="button" class="btn light" id="lyistla-next-pending">Ir a próxima pendiente</button>
-                    </div>
-                    <div id="lyistla-day-title" style="font-weight:600;margin-bottom:10px"></div>
-                    <div id="lyistla-calendar-slots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px"></div>
-                    <p style="font-size:12px;margin-top:10px">Lunes a sábado 11:00–19:00. Antes, después y domingos: previa cita. Recordatorios por WhatsApp preparados para envío manual; el envío automático requiere un servicio programado.</p>
-                </section>
-
+                <div class="calendar-toolbar">
+                    <button type="button" class="btn light" id="lyistla-prev-day" aria-label="Día anterior">‹</button>
+                    <input id="lyistla-calendar-day" type="date" aria-label="Fecha de reservaciones">
+                    <button type="button" class="btn light" id="lyistla-next-day" aria-label="Día siguiente">›</button>
+                    <button type="button" class="btn light" id="lyistla-block-day">Bloquear día</button>
+                    <button type="button" class="btn light" id="lyistla-next-pending">Próxima pendiente</button>
+                </div>
+                <h3 id="lyistla-day-title" class="calendar-day-title"></h3>
+                <div id="lyistla-live-agenda" aria-live="polite">
+                    Inicia sesión para cargar las reservaciones.
+                </div>
+                <div class="calendar-slots-panel">
+                    <h3>Horarios del día</h3>
+                    <p class="muted small">
+                        Toca un horario libre para bloquearlo. Toca un horario ocupado
+                        para localizar la reservación.
+                    </p>
+                    <div id="lyistla-calendar-slots" class="calendar-slots"></div>
+                </div>
             </div>
-
         </section>
 
 
-        <!-- =========================================
-             21. MÓDULO DE SERVICIOS
+21. MÓDULO DE SERVICIOS
         ========================================= -->
 
         <section
@@ -1035,9 +1032,10 @@
 
                 <div class="panel-header">
 
-                    <h2>
-                        Servicios
-                    </h2>
+                    <div>
+                        <h2>Servicios</h2>
+                        <p class="muted small">Edita nombre, precio, duración y visibilidad en la tienda.</p>
+                    </div>
 
                     <button
                         class="btn"
@@ -1073,9 +1071,10 @@
 
                 <div class="panel-header">
 
-                    <h2>
-                        Productos
-                    </h2>
+                    <div>
+                        <h2>Productos</h2>
+                        <p class="muted small">Actualiza precio, existencias y visibilidad en la tienda.</p>
+                    </div>
 
                     <button
                         class="btn"
@@ -1249,926 +1248,17 @@
     </div> <!-- FIN DE ADMIN-SHELL -->
 
 
-    <!-- =========================================
-         25. VENTANA DE EDICIÓN
-    ========================================= -->
-
-    <div
-        class="modal"
-        id="editor-modal"
-        hidden
-    >
-
-        <div class="modal-content">
-
-            <div class="modal-heading">
-
-                <h2 id="editor-title">
-                    Editar
-                </h2>
-
-                <button
-                    class="close"
-                    type="button"
-                    id="close-editor"
-                >
-                    ×
-                </button>
-
-            </div>
-
-            <form id="editor-form">
-
-                <div id="editor-fields"></div>
-
-                <div class="form-actions">
-
-                    <button
-                        class="btn"
-                        type="submit"
-                    >
-                        Guardar
-                    </button>
-
-                    <button
-                        class="btn light"
-                        type="button"
-                        id="cancel-editor"
-                    >
-                        Cancelar
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
-
-    <!-- =========================================
-         26. MENSAJES EMERGENTES
-    ========================================= -->
-
-    <div
-        id="toast"
-        class="toast"
-        hidden
-    ></div>
-
-
-    <!-- =========================================
-         27. JAVASCRIPT
-    ========================================= -->
-
-    <script>
-
-        'use strict';
-
-
-       
-/* =========================================
-   28. CONFIGURACIÓN LOCAL
-========================================= */
-
-const STORAGE_KEY = 'lystla-admin-demo-v1';
-
-
-const initialData = {
-
-    services: [],
-
-    products: [],
-
-    promotions: [],
-
-    appointments: [],
-
-    settings: {
-
-        phone: '',
-
-        open: '11:00',
-
-        close: '19:00',
-
-        reminders: '12:00, 20:00'
-
-    }
-
-};
-
-
-        
-/* =========================================
-   29. CARGAR DATOS
-========================================= */
-
-function loadData() {
-
-    const base = structuredClone(initialData);
-
-    try {
-
-        const saved = localStorage.getItem(
-            STORAGE_KEY
-        );
-
-        if (saved) {
-
-            const parsed = JSON.parse(saved);
-
-            if (
-                parsed &&
-                typeof parsed === 'object'
-            ) {
-
-                /*
-                   Los servicios, productos y promociones
-                   se cargarán desde Supabase.
-
-                   No recuperamos los catálogos antiguos
-                   guardados en el navegador.
-                */
-
-                base.services = [];
-
-                base.products = [];
-
-                base.promotions = [];
-
-
-                /*
-                   Conservamos las citas locales.
-                */
-
-                if (
-                    Array.isArray(parsed.appointments)
-                ) {
-
-                    base.appointments =
-                        parsed.appointments;
-
-                }
-
-
-                /*
-                   Conservamos la configuración local.
-                */
-
-                if (
-                    parsed.settings &&
-                    typeof parsed.settings === 'object'
-                ) {
-
-                    base.settings = {
-
-                        ...base.settings,
-
-                        ...parsed.settings
-
-                    };
-
-                }
-
-            }
-
-        }
-
-    } catch (error) {
-
-        console.warn(
-            'No fue posible leer los datos locales.',
-            error
-        );
-
-    }
-
-    return base;
-
-}
-
-
-let data = loadData();
-
-
-
-        /* =========================================
-           30. GUARDAR DATOS
-        ========================================= */
-
-        function saveData() {
-
-            try {
-
-                localStorage.setItem(
-                    STORAGE_KEY,
-                    JSON.stringify(data)
-                );
-
-                renderAll();
-
-                return true;
-
-            } catch (error) {
-
-                alert(
-                    'No fue posible guardar los cambios en este navegador.'
-                );
-
-                return false;
-
-            }
-
+            function renderSummary() {
+            const activeServices = data.services.filter((item) => item.active !== false).length;
+            const activeProducts = data.products.filter((item) => item.active !== false).length;
+            const activePromotions = data.promotions.filter((item) => item.active !== false).length;
+            $('business-summary').textContent =
+                `${activeServices} servicios visibles · ${activeProducts} productos visibles · ${activePromotions} promociones activas. Los cambios del catálogo se guardan en Supabase.`;
         }
 
 
         /* =========================================
-           31. HERRAMIENTAS GENERALES
-        ========================================= */
-
-        function $(id) {
-
-            return document.getElementById(id);
-
-        }
-
-
-        function escapeHTML(value) {
-
-            return String(value ?? '').replace(
-                /[&<>"']/g,
-                (character) => {
-
-                    const entities = {
-                        '&': '&amp;',
-                        '<': '&lt;',
-                        '>': '&gt;',
-                        '"': '&quot;',
-                        "'": '&#39;'
-                    };
-
-                    return entities[character];
-
-                }
-            );
-
-        }
-
-
-        function money(value) {
-
-            return new Intl.NumberFormat('es-MX', {
-                style: 'currency',
-                currency: 'MXN'
-            }).format(Number(value) || 0);
-
-        }
-
-
-        function todayISO() {
-
-            const now = new Date();
-
-            const year = now.getFullYear();
-
-            const month = String(
-                now.getMonth() + 1
-            ).padStart(2, '0');
-
-            const day = String(
-                now.getDate()
-            ).padStart(2, '0');
-
-            return `${year}-${month}-${day}`;
-
-        }
-
-
-        function currentTime() {
-
-            const now = new Date();
-
-            return [
-                String(now.getHours()).padStart(2, '0'),
-                String(now.getMinutes()).padStart(2, '0')
-            ].join(':');
-
-        }
-
-
-        function generateId() {
-
-            if (
-                window.crypto &&
-                typeof crypto.randomUUID === 'function'
-            ) {
-
-                return crypto.randomUUID();
-
-            }
-
-            return (
-                Date.now().toString(36) +
-                '-' +
-                Math.random().toString(36).slice(2)
-            );
-
-        }
-
-
-        function showToast(message) {
-
-            const toast = $('toast');
-
-            toast.textContent = message;
-
-            toast.hidden = false;
-
-            clearTimeout(showToast.timer);
-
-            showToast.timer = setTimeout(() => {
-
-                toast.hidden = true;
-
-            }, 2600);
-
-        }
-
-
-        /* =========================================
-           32. NAVEGACIÓN DE MÓDULOS
-        ========================================= */
-
-        function showTab(tabName) {
-
-            document.querySelectorAll(
-                '.view'
-            ).forEach((view) => {
-
-                view.hidden =
-                    view.id !== `view-${tabName}`;
-
-            });
-
-
-            document.querySelectorAll(
-                '.tab'
-            ).forEach((button) => {
-
-                button.classList.toggle(
-                    'active',
-                    button.dataset.tab === tabName
-                );
-
-            });
-
-        }
-
-
-        /* =========================================
-           33. VALIDAR CONFLICTOS DE CITAS
-        ========================================= */
-
-        function minutesFromTime(time) {
-
-            const parts = time.split(':').map(Number);
-
-            return (
-                parts[0] * 60 +
-                parts[1]
-            );
-
-        }
-
-
-        function hasConflict(candidate, excludeId = null) {
-
-            const service = data.services.find(
-                (item) => item.id === candidate.serviceId
-            );
-
-            if (!service) {
-                return true;
-            }
-
-
-            const start = minutesFromTime(
-                candidate.time
-            );
-
-            const end = start + Number(
-                service.duration
-            );
-
-
-            const opening = minutesFromTime(
-                data.settings.open
-            );
-
-            const closing = minutesFromTime(
-                data.settings.close
-            );
-
-
-            if (
-                start < opening ||
-                end > closing
-            ) {
-
-                return true;
-
-            }
-
-
-            return data.appointments.some((appointment) => {
-
-                if (
-                    appointment.id === excludeId ||
-                    appointment.date !== candidate.date ||
-                    appointment.status === 'cancelada'
-                ) {
-
-                    return false;
-
-                }
-
-
-                const otherService = data.services.find(
-                    (item) => {
-
-                        return item.id === appointment.serviceId;
-
-                    }
-                );
-
-
-                const otherStart = minutesFromTime(
-                    appointment.time
-                );
-
-                const otherEnd =
-                    otherStart +
-                    Number(otherService?.duration || 60);
-
-
-                return (
-                    start < otherEnd &&
-                    end > otherStart
-                );
-
-            });
-
-        }
-
-
-        /* =========================================
-           34. MOSTRAR INDICADORES
-        ========================================= */
-
-        function renderMetrics() {
-
-            const today = todayISO();
-
-            const nowTime = currentTime();
-
-
-            const activeAppointments = data.appointments.filter(
-                (appointment) => {
-
-                    return appointment.status !== 'cancelada';
-
-                }
-            );
-
-
-            const todayCount = activeAppointments.filter(
-                (appointment) => {
-
-                    return appointment.date === today;
-
-                }
-            ).length;
-
-
-            const upcomingCount = activeAppointments.filter(
-                (appointment) => {
-
-                    return (
-                        appointment.date > today ||
-                        (
-                            appointment.date === today &&
-                            appointment.time >= nowTime
-                        )
-                    );
-
-                }
-            ).length;
-
-
-            const alertsCount = data.products.filter(
-                (product) => {
-
-                    return Number(product.stock) <= 3;
-
-                }
-            ).length;
-
-
-            $('metric-today').textContent = todayCount;
-
-            $('metric-upcoming').textContent = upcomingCount;
-
-            // No hay módulo real de pedidos conectado.
-
-            $('metric-orders').textContent = '—';
-
-            $('metric-alerts').textContent = alertsCount;
-
-        }
-
-
-        /* =========================================
-           35. MOSTRAR AGENDA
-        ========================================= */
-
-        function renderAppointmentList(targetId, date) {
-
-            const appointments = data.appointments
-
-                .filter((appointment) => {
-
-                    return appointment.date === date;
-
-                })
-
-                .sort((a, b) => {
-
-                    return a.time.localeCompare(b.time);
-
-                });
-
-
-            const target = $(targetId);
-
-
-            if (appointments.length === 0) {
-
-                target.innerHTML = `
-
-                    <div class="empty">
-                        No hay citas registradas
-                        para esta fecha.
-                    </div>
-
-                `;
-
-                return;
-
-            }
-
-
-            target.innerHTML = appointments.map(
-                (appointment) => {
-
-                    const service = data.services.find(
-                        (item) => {
-
-                            return item.id === appointment.serviceId;
-
-                        }
-                    );
-
-
-                    return `
-
-                        <div class="appointment">
-
-                            <div class="appointment-time">
-                                ${escapeHTML(appointment.time)}
-                            </div>
-
-
-                            <div>
-
-                                <div class="item-title">
-                                    ${escapeHTML(appointment.client)}
-                                </div>
-
-                                <div class="item-description">
-                                    ${escapeHTML(service?.name || 'Servicio')}
-                                </div>
-
-                                <button
-                                    class="btn light"
-                                    type="button"
-                                    data-edit-type="appointment"
-                                    data-edit-id="${escapeHTML(appointment.id)}"
-                                >
-                                    Editar
-                                </button>
-
-                            </div>
-
-
-                            <span
-                                class="status ${escapeHTML(appointment.status)}"
-                            >
-                                ${escapeHTML(appointment.status)}
-                            </span>
-
-                        </div>
-
-                    `;
-
-                }
-            ).join('');
-
-        }
-
-
-        /* =========================================
-           36. MOSTRAR SERVICIOS
-        ========================================= */
-
-        function renderServices() {
-
-            const target = $('services-list');
-
-
-            if (data.services.length === 0) {
-
-                target.innerHTML = `
-
-                    <div class="empty">
-                        No hay servicios registrados.
-                    </div>
-
-                `;
-
-                return;
-
-            }
-
-
-            target.innerHTML = data.services.map(
-                (service) => {
-
-                    return `
-
-                        <article class="item">
-
-                            <div class="item-title">
-                                ${escapeHTML(service.name)}
-                            </div>
-
-                            <div class="item-description">
-                                ${escapeHTML(service.description)}
-                            </div>
-
-                            <div class="item-description">
-
-                                Precio:
-                                ${
-                                    Number(service.price) > 0
-                                        ? money(service.price)
-                                        : 'Por confirmar'
-                                }
-
-                                ·
-
-                                Duración:
-                                ${Number(service.duration)} min
-
-                            </div>
-
-                            <div class="item-actions">
-
-                                <button
-                                    class="btn light"
-                                    type="button"
-                                    data-edit-type="service"
-                                    data-edit-id="${escapeHTML(service.id)}"
-                                >
-                                    Editar
-                                </button>
-
-                                <button
-                                    class="btn danger"
-                                    type="button"
-                                    data-delete-type="service"
-                                    data-delete-id="${escapeHTML(service.id)}"
-                                >
-                                    Eliminar
-                                </button>
-
-                            </div>
-
-                        </article>
-
-                    `;
-
-                }
-            ).join('');
-
-        }
-
-
-        /* =========================================
-           37. MOSTRAR PRODUCTOS
-        ========================================= */
-
-        function renderProducts() {
-
-            const target = $('products-list');
-
-
-            if (data.products.length === 0) {
-
-                target.innerHTML = `
-
-                    <div class="empty">
-                        Todavía no hay productos registrados.
-                    </div>
-
-                `;
-
-                return;
-
-            }
-
-
-            target.innerHTML = data.products.map(
-                (product) => {
-
-                    return `
-
-                        <article class="item">
-
-                            <div class="item-title">
-                                ${escapeHTML(product.name)}
-                            </div>
-
-                            <div class="item-description">
-                                ${escapeHTML(product.description)}
-                            </div>
-
-                            <div class="item-description">
-
-                                ${money(product.price)}
-
-                                ·
-
-                                Existencias:
-                                ${Number(product.stock)}
-
-                            </div>
-
-                            <div class="item-actions">
-
-                                <button
-                                    class="btn light"
-                                    type="button"
-                                    data-edit-type="product"
-                                    data-edit-id="${escapeHTML(product.id)}"
-                                >
-                                    Editar
-                                </button>
-
-                                <button
-                                    class="btn danger"
-                                    type="button"
-                                    data-delete-type="product"
-                                    data-delete-id="${escapeHTML(product.id)}"
-                                >
-                                    Eliminar
-                                </button>
-
-                            </div>
-
-                        </article>
-
-                    `;
-
-                }
-            ).join('');
-
-        }
-
-
-        /* =========================================
-           38. MOSTRAR PROMOCIONES
-        ========================================= */
-
-        function renderPromotions() {
-
-            const target = $('promotions-list');
-
-
-            if (data.promotions.length === 0) {
-
-                target.innerHTML = `
-
-                    <div class="empty">
-                        No hay promociones registradas.
-                    </div>
-
-                `;
-
-                return;
-
-            }
-
-
-            target.innerHTML = data.promotions.map(
-                (promotion) => {
-
-                    return `
-
-                        <article class="item">
-
-                            <div class="item-title">
-                                ${escapeHTML(promotion.title)}
-                            </div>
-
-                            <div class="item-description">
-                                ${escapeHTML(promotion.description)}
-                            </div>
-
-                            <div class="item-description">
-
-                                ${escapeHTML(promotion.start)}
-
-                                al
-
-                                ${escapeHTML(promotion.end)}
-
-                                ·
-
-                                ${
-                                    promotion.active
-                                        ? 'Activa'
-                                        : 'Inactiva'
-                                }
-
-                            </div>
-
-                            <div class="item-actions">
-
-                                <button
-                                    class="btn light"
-                                    type="button"
-                                    data-edit-type="promotion"
-                                    data-edit-id="${escapeHTML(promotion.id)}"
-                                >
-                                    Editar
-                                </button>
-
-                                <button
-                                    class="btn danger"
-                                    type="button"
-                                    data-delete-type="promotion"
-                                    data-delete-id="${escapeHTML(promotion.id)}"
-                                >
-                                    Eliminar
-                                </button>
-
-                            </div>
-
-                        </article>
-
-                    `;
-
-                }
-            ).join('');
-
-        }
-
-
-        /* =========================================
-           39. MOSTRAR RESUMEN
-        ========================================= */
-
-        function renderSummary() {
-
-            $('business-summary').textContent = [
-
-                data.services.length + ' servicios registrados.',
-
-                data.products.length + ' productos registrados.',
-
-                data.promotions.length + ' promociones registradas.',
-
-                'Datos de prueba guardados en este navegador.'
-
-            ].join(' ');
-
-        }
-
-
-        /* =========================================
-           40. MOSTRAR CONFIGURACIÓN
+           40. MOSTRAR CONFIGURACIÓN40. MOSTRAR CONFIGURACIÓN
         ========================================= */
 
         function renderSettings() {
@@ -2480,6 +1570,16 @@ let data = loadData();
                 );
 
 
+                fields += `
+                    <div class="field">
+                        <label for="field-active">Visibilidad en la tienda</label>
+                        <select id="field-active" name="active">
+                            <option value="true" ${item.active !== false ? 'selected' : ''}>Visible</option>
+                            <option value="false" ${item.active === false ? 'selected' : ''}>Oculto</option>
+                        </select>
+                    </div>
+                `;
+                fields += '<details class="media-optional"><summary>Foto y video (opcional)</summary>';
                 /* =====================================
                    FOTOGRAFÍA DEL SERVICIO
                 ===================================== */
@@ -2635,6 +1735,10 @@ let data = loadData();
             }
 
 
+            fields += '</details>';
+
+            }
+
             /* =====================================
                02. EDITAR PRODUCTO
             ===================================== */
@@ -2680,6 +1784,16 @@ let data = loadData();
                 );
 
 
+                fields += `
+                    <div class="field">
+                        <label for="field-active">Visibilidad en la tienda</label>
+                        <select id="field-active" name="active">
+                            <option value="true" ${item.active !== false ? 'selected' : ''}>Visible</option>
+                            <option value="false" ${item.active === false ? 'selected' : ''}>Oculto</option>
+                        </select>
+                    </div>
+                `;
+                fields += '<details class="media-optional"><summary>Foto y video (opcional)</summary>';
                 /* =====================================
                    FOTOGRAFÍA DEL PRODUCTO
                 ===================================== */
@@ -2834,6 +1948,10 @@ let data = loadData();
 
             }
 
+
+            fields += '</details>';
+
+            }
 
             /* =====================================
                03. EDITAR PROMOCIÓN
@@ -3427,13 +2545,10 @@ let data = loadData();
 
 
                 const registro = {
-
                     name: nombre,
-
                     description: descripcion,
-
-                    price: precio
-
+                    price: precio,
+                    active: formulario.elements['active'].value !== 'false'
                 };
 
 
@@ -3948,9 +3063,20 @@ let data = loadData();
             };
             const config = tables[type];
             if (!config) return;
-            if (type === 'service' && data.appointments.some(a => a.serviceId === id)) {
-                showToast('No puedes eliminar un servicio con citas registradas.');
-                return;
+            if (type === 'service') {
+                const { data: linkedAppointments, error: linkedError } = await supabaseClient
+                    .from('lystla_appointments')
+                    .select('id')
+                    .eq('service_id', id)
+                    .limit(1);
+                if (linkedError) {
+                    showToast('No se pudo comprobar si el servicio tiene reservaciones.');
+                    return;
+                }
+                if (linkedAppointments && linkedAppointments.length) {
+                    showToast('Este servicio tiene reservaciones. Ocúltalo en lugar de eliminarlo.');
+                    return;
+                }
             }
             if (!confirm('¿Eliminar definitivamente este registro de Supabase?')) return;
 
@@ -5078,6 +4204,8 @@ let data = loadData();
                 .order('appointment_date',{ascending:true}).order('appointment_time',{ascending:true}).limit(500);
             if(error){target.textContent='Error al consultar agenda: '+error.message;return;}
             lyistlaAppointments=items||[];
+            renderMetrics();
+            renderAppointmentList('today-list', lyistlaLocalToday());
             await lyistlaLoadDay();
         }
         function lyistlaAddButton(parent,label,handler){
@@ -5117,6 +4245,7 @@ let data = loadData();
             const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px';
             const isCancelled=!lyistlaActiveStatus(a);
             if(!isCancelled){
+                lyistlaAddButton(actions,'Reprogramar',async()=>lyistlaOpenReschedule(a));
                 if(a.status!=='confirmada')lyistlaAddButton(actions,'Confirmar',async()=>{
                     if(!confirm('¿Confirmar esta cita y preparar mensaje de WhatsApp?'))return;
                     const {error}=await supabaseClient.from('lystla_appointments').update({status:'confirmada'}).eq('id',a.id);
@@ -5125,7 +4254,7 @@ let data = loadData();
                     lyistlaClientWhatsApp(a,message);
                     await lyistlaLoadAppointments();
                 });
-                lyistlaAddButton(actions,'Rechazar / proponer otro',async()=>{
+                lyistlaAddButton(actions,'Proponer otro horario',async()=>{
                     const alternatives=lyistlaFreeAlternatives(a);
                     const suggestion=alternatives.length?` Tengo disponibles estos horarios para el mismo día: ${alternatives.join(', ')}.`:' Podemos revisar juntos otra fecha y horario disponible.';
                     const message=`Hola ${a.client_name}, gracias por solicitar tu cita en Lyistla. En el horario del ${lyistlaAppointmentText(a)} no me será posible atenderte.${suggestion} ¿Cuál te acomoda? Te confirmaré el nuevo horario por este medio.`;
@@ -5152,6 +4281,98 @@ let data = loadData();
             card.appendChild(actions);
             return card;
         }
+        let lyistlaAppointmentToReschedule = null;
+
+        function lyistlaOpenReschedule(appointment) {
+            lyistlaAppointmentToReschedule = appointment;
+            $('reschedule-client').textContent =
+                `${appointment.client_name} · ${lyistlaServiceName(appointment)}`;
+            $('reschedule-date').value = appointment.appointment_date;
+            $('reschedule-time').value = String(appointment.appointment_time).slice(0, 5);
+            $('reschedule-modal').hidden = false;
+        }
+
+        function lyistlaCloseReschedule() {
+            $('reschedule-modal').hidden = true;
+            lyistlaAppointmentToReschedule = null;
+        }
+
+        async function lyistlaSaveReschedule() {
+            const appointment = lyistlaAppointmentToReschedule;
+            if (!appointment) return;
+            const date = $('reschedule-date').value;
+            const time = $('reschedule-time').value;
+            if (!date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+                alert('Revisa la nueva fecha y hora.');
+                return;
+            }
+            if (date < lyistlaLocalToday()) {
+                alert('No puedes reprogramar una reservación a una fecha pasada.');
+                return;
+            }
+            const duration = Number(
+                appointment.duration_minutes ||
+                data.services.find((service) => String(service.id) === String(appointment.service_id))?.duration ||
+                30
+            );
+            const start = lyistlaMinutes(time);
+            const end = start + duration;
+            try {
+                const [{ data: sameDay, error: appointmentsError }, { data: blocks, error: blocksError }] = await Promise.all([
+                    supabaseClient.from('lystla_appointments')
+                        .select('id,appointment_time,duration_minutes,status')
+                        .eq('appointment_date', date),
+                    supabaseClient.from('lyistla_blocks')
+                        .select('id,start_time,end_time')
+                        .eq('block_date', date)
+                ]);
+                if (appointmentsError) throw appointmentsError;
+                if (blocksError) throw blocksError;
+                const conflict = (sameDay || []).some((other) => {
+                    if (String(other.id) === String(appointment.id) || !lyistlaActiveStatus(other)) return false;
+                    const otherStart = lyistlaMinutes(other.appointment_time);
+                    const otherEnd = otherStart + Number(other.duration_minutes || 30);
+                    return start < otherEnd && end > otherStart;
+                });
+                const blocked = (blocks || []).some((block) =>
+                    start < lyistlaMinutes(block.end_time) &&
+                    end > lyistlaMinutes(block.start_time)
+                );
+                if (conflict || blocked) {
+                    alert('Ese horario ya está ocupado o bloqueado. Elige otro.');
+                    return;
+                }
+                if (start < 660 || end > 1140 ||
+                    new Date(`${date}T12:00:00Z`).getUTCDay() === 0) {
+                    if (!confirm('Este horario está fuera del horario habitual. ¿Deseas guardarlo como horario especial?')) return;
+                }
+                const { data: updated, error } = await supabaseClient
+                    .from('lystla_appointments')
+                    .update({ appointment_date: date, appointment_time: time })
+                    .eq('id', appointment.id)
+                    .select('id')
+                    .maybeSingle();
+                if (error) throw error;
+                if (!updated) throw new Error('No se pudo actualizar la reservación. Revisa los permisos.');
+                const updatedAppointment = { ...appointment, appointment_date: date, appointment_time: time };
+                const message =
+                    `Hola ${appointment.client_name}, tu reservación en Lyistla se cambió para el ${lyistlaAppointmentText(updatedAppointment)}. Servicio: ${lyistlaServiceName(appointment)}. ¡Te esperamos!`;
+                lyistlaCloseReschedule();
+                await lyistlaLoadAppointments();
+                showToast('Reservación reprogramada.');
+                lyistlaClientWhatsApp(updatedAppointment, message);
+            } catch (error) {
+                console.error('No se pudo reprogramar la reservación:', error);
+                alert('No se pudo reprogramar: ' + (error.message || error));
+            }
+        }
+        $('reschedule-save').addEventListener('click', lyistlaSaveReschedule);
+        $('reschedule-cancel').addEventListener('click', lyistlaCloseReschedule);
+        $('reschedule-close').addEventListener('click', lyistlaCloseReschedule);
+        $('reschedule-modal').addEventListener('click', (event) => {
+            if (event.target.id === 'reschedule-modal') lyistlaCloseReschedule();
+        });
+
         async function lyistlaLoadDay(){
             const date=lyistlaDayInput.value;
             if(!date)return;
