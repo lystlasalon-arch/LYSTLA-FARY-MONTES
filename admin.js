@@ -2798,8 +2798,6 @@ let data = loadData();
 
         $('agenda-date').value = todayISO();
 
-        renderAll();
-
         showTab('dashboard');
 
         /* =========================================
@@ -3786,7 +3784,7 @@ let data = loadData();
             if (!appointment) return;
             const date = $('reschedule-date').value;
             const time = $('reschedule-time').value;
-            if (!date || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)) {
+            if (!date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
                 alert('Revisa la nueva fecha y hora.');
                 return;
             }
@@ -3930,6 +3928,7 @@ let data = loadData();
             if(error)alert(error.message);else await lyistlaLoadDay();
         });
 
+        renderAll();
         checkAdminSession();
 
     
