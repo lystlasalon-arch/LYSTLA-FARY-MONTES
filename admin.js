@@ -3676,6 +3676,7 @@ let data = loadData();
         let lyistlaAppointments=[];
         let lyistlaBlocks=[];
         let lyistlaDayAppointments=[];
+        let lyistlaDayRequest=0;
         async function lyistlaLoadAppointments(){
             const target=document.getElementById('lyistla-live-agenda');
             if(!target)return;
@@ -3859,59 +3860,100 @@ let data = loadData();
         async function lyistlaLoadDay(){
             const date=lyistlaDayInput.value;
             if(!date)return;
-            document.getElementById('lyistla-day-title').textContent=lyistlaReadableDate(date);
+
+            const requestId=++lyistlaDayRequest;
             const target=document.getElementById('lyistla-live-agenda');
-            target.replaceChildren();
-            const current=lyistlaAppointments.filter(a=>a.appointment_date===date);
-            const header=document.createElement('div');header.style.cssText='font-weight:600;margin:10px 0';
-            header.textContent=`Citas del día: ${current.length} · Pendientes: ${current.filter(a=>a.status==='pendiente').length}`;
-            target.appendChild(header);
-            if(!current.length){const empty=document.createElement('p');empty.textContent='Sin citas para este día. Selecciona otra fecha o pulsa «Ir a próxima pendiente».';target.appendChild(empty);}
-            current.forEach(a=>target.appendChild(lyistlaRenderAppointment(a)));
-            const slots=document.getElementById('lyistla-calendar-slots');slots.textContent='Cargando horarios...';
-            const {data:blocks,error}=await supabaseClient.from('lyistla_blocks')
-                .select('id,block_date,start_time,end_time,reason').eq('block_date',date).order('start_time');
-            if(error){slots.textContent='Error al consultar bloqueos: '+error.message;return;}
-            lyistlaBlocks=blocks||[];
-            const {data:appointments,error:appointmentError}=await supabaseClient.from('lystla_appointments')
-                .select('id,client_name,client_phone,appointment_date,appointment_time,duration_minutes,status,notes,service_id').eq('appointment_date',date);
-            if(appointmentError){slots.textContent='Error al consultar citas del día: '+appointmentError.message;return;}
-            lyistlaDayAppointments=appointments||[];
-            const active=lyistlaDayAppointments.filter(lyistlaActiveStatus);
-            slots.replaceChildren();
-            const sunday=new Date(`${date}T12:00:00Z`).getUTCDay()===0;
-            const specialStart=active.some(a=>lyistlaMinutes(a.appointment_time)<660);
-            const specialEnd=active.some(a=>lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30)>1140);
-            const start=sunday?Math.max(0,Math.min(660,...active.map(a=>lyistlaMinutes(a.appointment_time)))):(specialStart?Math.max(0,Math.min(...active.map(a=>lyistlaMinutes(a.appointment_time)))):660);
-            const end=sunday?Math.min(1440,Math.max(1140,...active.map(a=>lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30)))):(specialEnd?Math.min(1440,Math.max(...active.map(a=>lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30)))):1140);
-            for(let minute=start;minute<end;minute+=30){
-                const slotEnd=minute+30;
-                const appt=active.find(a=>minute<lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30)&&slotEnd>lyistlaMinutes(a.appointment_time));
-                const block=lyistlaBlocks.find(b=>minute<lyistlaMinutes(b.end_time)&&slotEnd>lyistlaMinutes(b.start_time));
-                const time=lyistlaClock(minute);
-                const special=sunday||minute<660||minute>=1140;
-                const btn=document.createElement('button');btn.type='button';btn.className='btn light';
-                btn.style.cssText='padding:9px 5px;font-size:12px;min-height:51px;white-space:normal;line-height:1.4;border:1px solid #ddd';
-                btn.textContent=lyistlaTimeLabel(time)+' · '+(appt?'Cita: '+appt.client_name:block?'Bloqueado':special?'Especial · previa cita':'Libre');
-                if(appt){
-                    btn.style.borderColor='#ad7d88';
-                    btn.onclick=()=>document.getElementById('lyistla-cita-'+appt.id)?.scrollIntoView({behavior:'smooth',block:'center'});
-                }else if(block){
-                    btn.onclick=async()=>{
-                        if(!confirm(`¿Liberar el bloqueo del ${lyistlaReadableDate(date)}?`))return;
-                        const {error:e}=await supabaseClient.from('lyistla_blocks').delete().eq('id',block.id);
-                        if(e)alert(e.message);else await lyistlaLoadDay();
-                    };
-                }else if(!special){
-                    btn.onclick=async()=>{
-                        if(!confirm(`¿Bloquear ${lyistlaReadableDate(date)} a las ${lyistlaTimeLabel(time)} durante 30 minutos?`))return;
-                        const {error:e}=await supabaseClient.from('lyistla_blocks').insert({block_date:date,start_time:time,end_time:lyistlaClock(slotEnd),reason:'Ausencia administrativa'});
-                        if(e)alert(e.message);else await lyistlaLoadDay();
-                    };
-                }else{btn.disabled=true;btn.title='Solo previa cita; no se habilita automáticamente';}
-                slots.appendChild(btn);
+            const slots=document.getElementById('lyistla-calendar-slots');
+            document.getElementById('lyistla-day-title').textContent=lyistlaReadableDate(date);
+            target.textContent='Consultando citas...';
+            slots.textContent='Cargando horarios...';
+
+            try {
+                const [
+                    {data:blocks,error:blocksError},
+                    {data:appointments,error:appointmentsError}
+                ]=await Promise.all([
+                    supabaseClient.from('lyistla_blocks')
+                        .select('id,block_date,start_time,end_time,reason')
+                        .eq('block_date',date)
+                        .order('start_time'),
+                    supabaseClient.from('lystla_appointments')
+                        .select('id,client_name,client_phone,appointment_date,appointment_time,duration_minutes,status,notes,service_id')
+                        .eq('appointment_date',date)
+                        .order('appointment_time')
+                ]);
+
+                if(requestId!==lyistlaDayRequest)return;
+                if(blocksError)throw blocksError;
+                if(appointmentsError)throw appointmentsError;
+
+                lyistlaBlocks=blocks||[];
+                lyistlaDayAppointments=appointments||[];
+                const current=lyistlaDayAppointments;
+                target.replaceChildren();
+
+                const header=document.createElement('div');
+                header.style.cssText='font-weight:600;margin:10px 0';
+                header.textContent='Citas del día: '+current.length+' · Pendientes: '+current.filter(a=>a.status==='pendiente').length;
+                target.appendChild(header);
+
+                if(!current.length){
+                    const empty=document.createElement('p');
+                    empty.textContent='Sin citas para este día. Selecciona otra fecha o pulsa «Ir a próxima pendiente».';
+                    target.appendChild(empty);
+                }
+                current.forEach(a=>target.appendChild(lyistlaRenderAppointment(a)));
+
+                const active=lyistlaDayAppointments.filter(lyistlaActiveStatus);
+                slots.replaceChildren();
+                const sunday=new Date(date+'T12:00:00Z').getUTCDay()===0;
+                const appointmentStarts=active.map(a=>lyistlaMinutes(a.appointment_time));
+                const appointmentEnds=active.map(a=>lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30));
+                const specialStart=appointmentStarts.some(value=>value<660);
+                const specialEnd=appointmentEnds.some(value=>value>1140);
+                const startMinute=sunday?Math.max(0,Math.min(660,...appointmentStarts)):(specialStart?Math.max(0,Math.min(...appointmentStarts)):660);
+                const endMinute=sunday?Math.min(1440,Math.max(1140,...appointmentEnds)):(specialEnd?Math.min(1440,Math.max(...appointmentEnds)):1140);
+
+                for(let minute=startMinute;minute<endMinute;minute+=30){
+                    const slotEnd=minute+30;
+                    const appt=active.find(a=>minute<lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30)&&slotEnd>lyistlaMinutes(a.appointment_time));
+                    const block=lyistlaBlocks.find(b=>minute<lyistlaMinutes(b.end_time)&&slotEnd>lyistlaMinutes(b.start_time));
+                    const time=lyistlaClock(minute);
+                    const special=sunday||minute<660||minute>=1140;
+                    const btn=document.createElement('button');
+                    btn.type='button';
+                    btn.className='btn light';
+                    btn.style.cssText='padding:9px 5px;font-size:12px;min-height:51px;white-space:normal;line-height:1.4;border:1px solid #ddd';
+                    btn.textContent=lyistlaTimeLabel(time)+' · '+(appt?'Cita: '+appt.client_name:block?'Bloqueado':special?'Especial · previa cita':'Libre');
+
+                    if(appt){
+                        btn.style.borderColor='#ad7d88';
+                        btn.onclick=()=>document.getElementById('lyistla-cita-'+appt.id)?.scrollIntoView({behavior:'smooth',block:'center'});
+                    }else if(block){
+                        btn.onclick=async()=>{
+                            if(!confirm('¿Liberar el bloqueo del '+lyistlaReadableDate(date)+'?'))return;
+                            const {error}=await supabaseClient.from('lyistla_blocks').delete().eq('id',block.id);
+                            if(error)alert(error.message);else await lyistlaLoadDay();
+                        };
+                    }else if(!special){
+                        btn.onclick=async()=>{
+                            if(!confirm('¿Bloquear '+lyistlaReadableDate(date)+' a las '+lyistlaTimeLabel(time)+' durante 30 minutos?'))return;
+                            const {error}=await supabaseClient.from('lyistla_blocks').insert({block_date:date,start_time:time,end_time:lyistlaClock(slotEnd),reason:'Ausencia administrativa'});
+                            if(error)alert(error.message);else await lyistlaLoadDay();
+                        };
+                    }else{
+                        btn.disabled=true;
+                        btn.title='Solo previa cita; no se habilita automáticamente';
+                    }
+                    slots.appendChild(btn);
+                }
+            }catch(error){
+                if(requestId!==lyistlaDayRequest)return;
+                target.textContent='Error al consultar reservaciones: '+(error.message||error);
+                slots.textContent='No se pudieron cargar los horarios.';
             }
         }
+
         document.getElementById('lyistla-refresh')?.addEventListener('click',lyistlaLoadAppointments);
         lyistlaDayInput?.addEventListener('change',lyistlaLoadDay);
         document.getElementById('lyistla-prev-day')?.addEventListener('click',()=>{lyistlaDayInput.value=lyistlaDayShift(lyistlaDayInput.value,-1);lyistlaLoadDay();});
