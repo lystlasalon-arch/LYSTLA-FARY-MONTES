@@ -2068,9 +2068,30 @@ let data = loadData();
 
                 const tiposImagen = [
                     'image/jpeg',
+                    'image/jpg',
                     'image/png',
                     'image/webp'
                 ];
+
+                const extensionImagen = (archivo) => {
+                    const extension = String(archivo.name || '').split('.').pop().toLowerCase();
+                    return extension === 'jpeg' ? 'jpg' : extension;
+                };
+
+                const tipoImagenNormalizado = (archivo) => {
+                    const tiposPorExtension = {
+                        jpg: 'image/jpeg',
+                        png: 'image/png',
+                        webp: 'image/webp'
+                    };
+                    const tipo = String(archivo.type || '').toLowerCase();
+                    if (tipo === 'image/jpg') return 'image/jpeg';
+                    if (tiposImagen.includes(tipo)) return tipo === 'image/jpg' ? 'image/jpeg' : tipo;
+                    if (!tipo || tipo === 'application/octet-stream') {
+                        return tiposPorExtension[extensionImagen(archivo)] || '';
+                    }
+                    return '';
+                };
 
                 const tiposVideo = [
                     'video/mp4',
@@ -2080,8 +2101,11 @@ let data = loadData();
 
                 if (imagen) {
 
+                    const tipoImagen = tipoImagenNormalizado(imagen);
+
                     if (
-                        !tiposImagen.includes(imagen.type) ||
+                        !tipoImagen ||
+                        !['jpg', 'png', 'webp'].includes(extensionImagen(imagen)) ||
                         imagen.size > 5 * 1024 * 1024
                     ) {
 
@@ -2161,6 +2185,7 @@ let data = loadData();
 
                     const extensiones = {
                         'image/jpeg': 'jpg',
+                        'image/jpg': 'jpg',
                         'image/png': 'png',
                         'image/webp': 'webp',
                         'video/mp4': 'mp4',
@@ -2168,9 +2193,18 @@ let data = loadData();
                     };
 
 
-                    const extension = extensiones[
-                        archivo.type
-                    ];
+                    const extension = extensiones[archivo.type] ||
+                        (archivo.type === '' || archivo.type === 'application/octet-stream'
+                            ? extensionImagen(archivo)
+                            : null);
+
+                    const contentType = extension === 'jpg'
+                        ? 'image/jpeg'
+                        : extension === 'png'
+                            ? 'image/png'
+                            : extension === 'webp'
+                                ? 'image/webp'
+                                : archivo.type;
 
                     const ruta = `${categoria}/${crypto.randomUUID()}.${extension}`;
 
@@ -2182,7 +2216,7 @@ let data = loadData();
                                 ruta,
                                 archivo,
                                 {
-                                    contentType: archivo.type,
+                                    contentType: contentType,
                                     upsert: false
                                 }
                             );
