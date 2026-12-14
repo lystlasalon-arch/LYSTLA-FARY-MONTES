@@ -1085,7 +1085,7 @@ let data = loadData();
 
                         <p class="small muted">
                             JPG, PNG o WEBP.
-                            Máximo 5 MB.
+                            Hasta 25 MB; se optimiza automáticamente.
                         </p>
 
                     </div>
@@ -1307,7 +1307,7 @@ let data = loadData();
 
                         <p class="small muted">
                             JPG, PNG o WEBP.
-                            Máximo 5 MB.
+                            Hasta 25 MB; se optimiza automáticamente.
                         </p>
 
                     </div>
@@ -1497,7 +1497,7 @@ let data = loadData();
 
                         <p class="small muted">
                             Formatos JPG, PNG o WEBP.
-                            Máximo 5 MB.
+                            Hasta 25 MB; se optimiza automáticamente.
                         </p>
 
                     </div>
@@ -1976,6 +1976,7 @@ let data = loadData();
             const archivosNuevos = [];
 
             let guardadoCorrecto = false;
+            let errorActualizacionStock = false;
 
 
             if (botonGuardar) {
@@ -2406,7 +2407,10 @@ let data = loadData();
                             }
                         );
 
-                        if (errorStock) throw errorStock;
+                        if (errorStock) {
+                            errorActualizacionStock = true;
+                            throw errorStock;
+                        }
                     } else if (stockSolicitado < stockAnterior) {
                         const { error: errorStock } = await supabaseClient.rpc(
                             'lystla_register_inventory_movement',
@@ -2418,7 +2422,10 @@ let data = loadData();
                             }
                         );
 
-                        if (errorStock) throw errorStock;
+                        if (errorStock) {
+                            errorActualizacionStock = true;
+                            throw errorStock;
+                        }
                     }
 
                     registroGuardado.stock = stockSolicitado;
@@ -2636,9 +2643,11 @@ let data = loadData();
 
 
                 showToast(
-                    guardadoCorrecto
-                        ? 'Registro guardado. Revisa la actualización del panel.'
-                        : 'No fue posible guardar. Revisa la consola.'
+                    errorActualizacionStock
+                        ? 'Producto guardado, pero no se pudo actualizar la cantidad. Revisa el módulo Inventario.'
+                        : guardadoCorrecto
+                            ? 'Registro guardado. Revisa la actualización del panel.'
+                            : 'No fue posible guardar. Revisa la consola.'
                 );
 
             } finally {
