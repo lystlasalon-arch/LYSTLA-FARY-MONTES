@@ -1990,7 +1990,7 @@ let data = loadData();
                     formulario.elements['price'].value
                 );
 
-                const imagen = formulario.elements[
+                let imagen = formulario.elements[
                     `${prefijo}_image`
                 ].files[0];
 
@@ -2098,6 +2098,63 @@ let data = loadData();
                     'video/webm'
                 ];
 
+                async function optimizarImagen(archivo) {
+                    if (archivo.size > 25 * 1024 * 1024) {
+                        throw new Error('La fotografía original supera 25 MB. Selecciona una imagen más ligera.');
+                    }
+
+                    const bitmap = await createImageBitmap(archivo);
+                    const maximo = 1600;
+                    let escala = Math.min(1, maximo / Math.max(bitmap.width, bitmap.height));
+                    let blob = null;
+
+                    for (let intento = 0; intento < 5; intento++) {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(bitmap.width * escala));
+                        canvas.height = Math.max(1, Math.round(bitmap.height * escala));
+
+                        const contexto = canvas.getContext('2d');
+                        if (!contexto) {
+                            bitmap.close();
+                            throw new Error('No se pudo procesar la fotografía en este navegador.');
+                        }
+
+                        contexto.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+                        for (let calidad = 0.86; calidad >= 0.54; calidad -= 0.08) {
+                            blob = await new Promise(resolve => {
+                                canvas.toBlob(resolve, 'image/webp', calidad);
+                            });
+
+                            if (blob && blob.size <= 4.5 * 1024 * 1024) {
+                                break;
+                            }
+                        }
+
+                        if (blob && blob.size <= 4.5 * 1024 * 1024) {
+                            break;
+                        }
+
+                        escala *= 0.8;
+                    }
+
+                    bitmap.close();
+
+                    if (!blob || blob.size > 4.5 * 1024 * 1024) {
+                        throw new Error('No se pudo reducir la fotografía al tamaño permitido. Prueba con otra imagen.');
+                    }
+
+                    const nombreBase = archivo.name.replace(/\\.[^.]+$/, '') || 'fotografia';
+                    return new File(
+                        [blob],
+                        nombreBase + '.webp',
+                        {
+                            type: 'image/webp',
+                            lastModified: Date.now()
+                        }
+                    );
+                }
+
 
                 if (imagen) {
 
@@ -2106,11 +2163,10 @@ let data = loadData();
                     if (
                         !tipoImagen ||
                         !['jpg', 'png', 'webp'].includes(extensionImagen(imagen)) ||
-                        imagen.size > 5 * 1024 * 1024
                     ) {
 
                         showToast(
-                            'La fotografía debe ser JPG, PNG o WEBP, máximo 5 MB.'
+                            'Selecciona una imagen JPG, PNG o WEBP válida. El archivo original puede pesar hasta 25 MB.'
                         );
 
                         return;
@@ -2242,6 +2298,11 @@ let data = loadData();
 
                 }
 
+
+                if (imagen) {
+                    showToast('Optimizando fotografía...');
+                    imagen = await optimizarImagen(imagen);
+                }
 
                 const nuevaImagen = await subirArchivo(
                     imagen,
