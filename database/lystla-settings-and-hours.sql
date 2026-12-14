@@ -11,6 +11,10 @@ create table if not exists public.lystla_business_settings (
   updated_by uuid references auth.users(id)
 );
 
+-- Los horarios se consultan desde la web pública y desde el panel autenticado.
+-- RLS conserva el SELECT público de horarios y limita operaciones administrativas.
+grant select on table public.lystla_business_hours to anon, authenticated;
+
 -- Impide que una actualización administrativa omita los intervalos de 30 minutos.
 do $
 begin
