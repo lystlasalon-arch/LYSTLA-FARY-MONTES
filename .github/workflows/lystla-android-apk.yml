@@ -1,6 +1,9 @@
 name: Build Lystla Salon APK
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
