@@ -3060,6 +3060,72 @@ let data = loadData();
 
         });
 
+        $('request-password-reset').addEventListener('click', async () => {
+            const email = $('login-email').value.trim();
+            const errorLabel = $('login-error');
+            errorLabel.hidden = true;
+
+            if (!email) {
+                errorLabel.textContent = 'Escribe primero el correo de tu cuenta.';
+                errorLabel.hidden = false;
+                $('login-email').focus();
+                return;
+            }
+
+            const button = $('request-password-reset');
+            button.disabled = true;
+            try {
+                const redirectTo = window.location.origin + window.location.pathname + '?recovery=1';
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+                if (error) throw error;
+                errorLabel.textContent = 'Si el correo está registrado, recibirás un enlace para crear una nueva contraseña. Revisa también spam.';
+                errorLabel.hidden = false;
+            } catch (error) {
+                console.error('Error al solicitar recuperación de contraseña:', error);
+                errorLabel.textContent = 'No se pudo enviar el enlace: ' + (error.message || 'Error de recuperación');
+                errorLabel.hidden = false;
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        $('password-recovery-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const password = $('recovery-new-password').value;
+            const confirmation = $('recovery-confirm-password').value;
+            const errorLabel = $('recovery-error');
+            const button = $('save-recovery-password');
+            errorLabel.hidden = true;
+
+            if (password.length < 8) {
+                errorLabel.textContent = 'La contraseña debe tener al menos 8 caracteres.';
+                errorLabel.hidden = false;
+                return;
+            }
+            if (password !== confirmation) {
+                errorLabel.textContent = 'Las contraseñas no coinciden.';
+                errorLabel.hidden = false;
+                return;
+            }
+
+            button.disabled = true;
+            try {
+                const { error } = await supabaseClient.auth.updateUser({ password });
+                if (error) throw error;
+                await supabaseClient.auth.signOut();
+                $('recovery-new-password').value = '';
+                $('recovery-confirm-password').value = '';
+                $('password-recovery-form').hidden = true;
+                showLogin('Contraseña actualizada. Ya puedes iniciar sesión.');
+            } catch (error) {
+                console.error('Error al actualizar contraseña:', error);
+                errorLabel.textContent = 'No se pudo actualizar la contraseña: ' + (error.message || 'Enlace vencido o inválido');
+                errorLabel.hidden = false;
+            } finally {
+                button.disabled = false;
+            }
+        });
+
         $('logout-button').addEventListener('click', async () => {
 
             ++sessionCheck;
@@ -3072,6 +3138,14 @@ let data = loadData();
         });
 
         supabaseClient.auth.onAuthStateChange((event) => {
+
+            if (event === 'PASSWORD_RECOVERY') {
+                $('login-screen').hidden = false;
+                $('admin-shell').hidden = true;
+                $('login-form').hidden = true;
+                $('password-recovery-form').hidden = false;
+                $('login-message').textContent = 'Crea una nueva contraseña para tu cuenta.';
+            }
 
             if (event === 'SIGNED_OUT') {
                 ++sessionCheck;
