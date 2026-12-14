@@ -2969,7 +2969,15 @@ let data = loadData();
             try {
 
                 const { data: userData, error: userError } =
-                    await supabaseClient.auth.getUser();
+                    await Promise.race([
+                        supabaseClient.auth.getUser(),
+                        new Promise((resolve, reject) => {
+                            setTimeout(
+                                () => reject(new Error('La verificación de sesión tardó demasiado. Comprueba tu conexión e intenta nuevamente.')),
+                                12000
+                            );
+                        })
+                    ]);
 
                 if (checkId !== sessionCheck) {
                     return;
