@@ -37,8 +37,8 @@ jobs:
           css = Path("admin.css").read_text(encoding="utf-8")
 
           assert 'href="admin.css"' in html, "admin.css no está enlazado"
-          assert 'admin.js?v=20261213-5' in html, "El cargador no referencia admin.js"
-          assert 'admin-modules.js?v=20261213-5' in html, "El cargador no referencia admin-modules.js"
+          assert 'admin.js?v=20261213-6' in html, "El cargador no referencia admin.js"
+          assert 'admin-modules.js?v=20261213-6' in html, "El cargador no referencia admin-modules.js"
           assert 'supabase-js@2.120.0' in html, "Falta el proveedor principal de autenticación"
           assert 'unpkg.com/@supabase/supabase-js@2.120.0' in html, "Falta el proveedor alternativo de autenticación"
 
