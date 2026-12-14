@@ -38,7 +38,7 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Apply Lystla app name and branded launcher icon
+      - name: Apply Lystla app name and complete Android icons
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -51,20 +51,49 @@ jobs:
           node --input-type=module <<'JS'
           import fs from 'node:fs/promises';
           import sharp from 'sharp';
+
           const source = 'images/icon-512.png';
-          const folders = [
-            ['mipmap-mdpi', 48],
-            ['mipmap-hdpi', 72],
-            ['mipmap-xhdpi', 96],
-            ['mipmap-xxhdpi', 144],
-            ['mipmap-xxxhdpi', 192]
-          ];
-          for (const [folder, size] of folders) {
+          const metadata = await sharp(source).metadata();
+          if (!metadata.width || !metadata.height) throw new Error('No se pudo leer images/icon-512.png');
+
+          const legacy = [['mipmap-mdpi',48],['mipmap-hdpi',72],['mipmap-xhdpi',96],['mipmap-xxhdpi',144],['mipmap-xxxhdpi',192]];
+          const adaptive = [['mipmap-mdpi',108],['mipmap-hdpi',162],['mipmap-xhdpi',216],['mipmap-xxhdpi',324],['mipmap-xxxhdpi',432]];
+
+          for (const [folder,size] of legacy) {
             const dir = `android/app/src/main/res/${folder}`;
-            await fs.mkdir(dir, { recursive: true });
-            await sharp(source).resize(size, size, { fit: 'contain', background: '#FBF7F2' }).png().toFile(`${dir}/ic_launcher.png`);
-            await sharp(source).resize(size, size, { fit: 'contain', background: '#FBF7F2' }).png().toFile(`${dir}/ic_launcher_round.png`);
+            await fs.mkdir(dir,{recursive:true});
+            for (const name of ['ic_launcher.png','ic_launcher_round.png']) {
+              await sharp(source).resize(size,size,{fit:'contain',background:'#FBF7F2'}).png().toFile(`${dir}/${name}`);
+            }
           }
+
+          for (const [folder,size] of adaptive) {
+            const dir = `android/app/src/main/res/${folder}`;
+            await fs.mkdir(dir,{recursive:true});
+            const inner = Math.round(size*0.66);
+            await sharp(source)
+              .resize(inner,inner,{fit:'contain',background:{r:251,g:247,b:242,alpha:0}})
+              .extend({
+                top:Math.floor((size-inner)/2),
+                bottom:Math.ceil((size-inner)/2),
+                left:Math.floor((size-inner)/2),
+                right:Math.ceil((size-inner)/2),
+                background:{r:251,g:247,b:242,alpha:0}
+              })
+              .png()
+              .toFile(`${dir}/ic_launcher_foreground.png`);
+          }
+
+          await fs.mkdir('android/app/src/main/res/values',{recursive:true});
+          await fs.writeFile('android/app/src/main/res/values/lystla_colors.xml',
+            '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="lystla_icon_background">#FBF7F2</color></resources>');
+
+          const adaptiveDir='android/app/src/main/res/mipmap-anydpi-v26';
+          await fs.mkdir(adaptiveDir,{recursive:true});
+          const xml='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/lystla_icon_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>';
+          await fs.writeFile(`${adaptiveDir}/ic_launcher.xml`,xml);
+          await fs.writeFile(`${adaptiveDir}/ic_launcher_round.xml`,xml);
+          console.log('Iconos clásicos y adaptativos de Lystla generados correctamente.');
           JS
 
       - name: Build Android APK
@@ -72,6 +101,9 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Verify APK output
+        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk lystla-salon.apk
@@ -81,7 +113,7 @@ jobs:
         with:
           tag_name: lystla-android-v1
           name: Lystla Salon para Android
-          body: Instalador Android de Lystla Salon. APK de prueba para instalación directa.
+          body: Instalador Android de Lystla Salon. APK de prueba con iconos clásicos y adaptativos para Android.
           files: lystla-salon.apk
           overwrite_files: true
           make_latest: true
