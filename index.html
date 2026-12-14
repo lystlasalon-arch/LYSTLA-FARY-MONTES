@@ -1662,7 +1662,7 @@
                 </div>
                 <div class="field">
                     <label style="display:flex;align-items:center;gap:8px">
-                        <input type="checkbox" id="lyistla-special" style="width:auto"> Solicitar horario especial (antes de las 11, después de las 19 o domingo)
+                        <input type="checkbox" id="lyistla-special" style="width:auto"> Solicitar horario especial (antes de las 9, después de las 19 o domingo)
                     </label>
                     <small>Los horarios especiales requieren autorización de Fary.</small>
                 </div>
@@ -1816,15 +1816,9 @@
            29. CONFIGURACIÓN GENERAL
         ========================================= */
 
-        // Pendiente: número oficial de WhatsApp de Fary.
-        // Ejemplo de formato: 52 + 10 dígitos.
-
-        const WHATSAPP_SALON = '523221057823';
-
-
-        // Esta versión todavía no guarda citas en Supabase.
-
-        const DEMO_MODE = true;
+        // Número actual de respaldo. La configuración guardada en Supabase
+        // lo reemplaza automáticamente cuando el propietario lo actualiza.
+        let WHATSAPP_SALON = '523221057823';
 
 
        
@@ -2721,6 +2715,18 @@
             if (!response.ok) throw new Error(result?.message || 'No se pudo consultar la agenda.');
             return result;
         }
+
+        async function lyistlaLoadPublicSettings() {
+            try {
+                const phone = await lyistlaRpc('lyistla_public_whatsapp', {});
+                const digits = String(phone || '').replace(/\D/g, '');
+                if (/^\d{10,15}$/.test(digits)) WHATSAPP_SALON = digits;
+            } catch (error) {
+                console.warn('Se conserva el WhatsApp de respaldo:', error);
+            }
+        }
+
+        void lyistlaLoadPublicSettings();
         function lyistlaSelectTime(time) {
             lyistlaTimeInput().value = time;
             document.querySelectorAll('#lyistla-slots button').forEach(b => {
