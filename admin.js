@@ -2602,52 +2602,45 @@ let data = loadData();
            47. GUARDAR CONFIGURACIÓN
         ========================================= */
 
-        function saveSettings(event) {
+        async function saveSettings(event) {
 
             event.preventDefault();
 
-
             const open = $('setting-open').value;
-
             const close = $('setting-close').value;
+            const phone = $('setting-phone').value.trim();
+            const reminders = $('setting-reminders').value.trim();
 
-
-            if (
-                !open ||
-                !close ||
-                open >= close
-            ) {
-
-                showToast(
-                    'Revisa el horario de apertura y cierre.'
-                );
-
+            if (!open || !close || open >= close) {
+                showToast('Revisa el horario de apertura y cierre.');
                 return;
-
             }
 
+            if (phone && !/^[0-9+() -]{10,20}$/.test(phone)) {
+                showToast('Revisa el número de WhatsApp del salón.');
+                return;
+            }
 
-            data.settings = {
+            const submit = $('settings-form').querySelector('button[type="submit"]');
+            if (submit) submit.disabled = true;
 
-                phone: $('setting-phone').value.trim(),
+            try {
+                const { error } = await supabaseClient.rpc('lystla_save_business_settings', {
+                    p_phone: phone,
+                    p_open: open,
+                    p_close: close,
+                    p_reminders: reminders
+                });
 
-                open: open,
+                if (error) throw error;
 
-                close: close,
-
-                reminders: $('setting-reminders')
-                    .value
-                    .trim()
-
-            };
-
-
-            if (saveData()) {
-
-                showToast(
-                    'Configuración guardada localmente.'
-                );
-
+                data.settings = { phone, open, close, reminders };
+                showToast('Configuración guardada en Supabase.');
+            } catch (error) {
+                console.error('No se pudo guardar la configuración del salón:', error);
+                showToast('No se pudo guardar: ' + (error.message || error));
+            } finally {
+                if (submit) submit.disabled = false;
             }
 
         }
@@ -2815,6 +2808,45 @@ let data = loadData();
             SUPABASE_ANON_KEY
         );
 
+        async function cargarConfiguracionSupabase() {
+            const [settingsResult, hoursResult] = await Promise.all([
+                supabaseClient.from('lystla_business_settings')
+                    .select('phone, reminders')
+                    .eq('setting_key', 'main')
+                    .maybeSingle(),
+                supabaseClient.from('lystla_business_hours')
+                    .select('day_of_week, is_open, opening_time, closing_time')
+                    .eq('is_open', true)
+                    .order('day_of_week')
+            ]);
+
+            if (settingsResult.error) throw settingsResult.error;
+            if (hoursResult.error) throw hoursResult.error;
+
+            const firstOpenDay = (hoursResult.data || [])[0];
+
+            data.settings = {
+                phone: settingsResult.data?.phone || '',
+                open: firstOpenDay?.opening_time
+                    ? String(firstOpenDay.opening_time).slice(0, 5)
+                    : '09:00',
+                close: firstOpenDay?.closing_time
+                    ? String(firstOpenDay.closing_time).slice(0, 5)
+                    : '19:00',
+                reminders: settingsResult.data?.reminders || '12:00, 20:00'
+            };
+
+            renderSettings();
+        }
+
+        function lyistlaBusinessOpenMinutes() {
+            return lyistlaMinutes(data.settings.open || '09:00');
+        }
+
+        function lyistlaBusinessCloseMinutes() {
+            return lyistlaMinutes(data.settings.close || '19:00');
+        }
+
         
         /* =========================================
            54. SUPABASE - CARGAR PROMOCIONES
@@ -2969,6 +3001,7 @@ let data = loadData();
 
                        showProtectedAdmin();
 
+        await cargarConfiguracionSupabase();
         await cargarPromocionesSupabase();
 
         await cargarCatalogoSupabase();
@@ -3705,7 +3738,9 @@ let data = loadData();
             const sunday=new Date(`${a.appointment_date}T12:00:00Z`).getUTCDay()===0;
             if(sunday)return [];
             const times=[];
-            for(let m=660;m+duration<=1140;m+=30){
+            const opening = lyistlaBusinessOpenMinutes();
+            const closing = lyistlaBusinessCloseMinutes();
+            for(let m=opening;m+duration<=closing;m+=30){
                 if(a.appointment_date===lyistlaLocalToday()){
                     const now=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
                     if(m<=lyistlaMinutes(now))continue;
@@ -3827,7 +3862,7 @@ let data = loadData();
                     alert('Ese horario ya está ocupado o bloqueado. Elige otro.');
                     return;
                 }
-                if (start < 660 || end > 1140 ||
+                if (start < lyistlaBusinessOpenMinutes() || end > lyistlaBusinessCloseMinutes() ||
                     new Date(`${date}T12:00:00Z`).getUTCDay() === 0) {
                     if (!confirm('Este horario está fuera del horario habitual. ¿Deseas guardarlo como horario especial?')) return;
                 }
@@ -3911,17 +3946,19 @@ let data = loadData();
                 const sunday=new Date(date+'T12:00:00Z').getUTCDay()===0;
                 const appointmentStarts=active.map(a=>lyistlaMinutes(a.appointment_time));
                 const appointmentEnds=active.map(a=>lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30));
-                const specialStart=appointmentStarts.some(value=>value<660);
-                const specialEnd=appointmentEnds.some(value=>value>1140);
-                const startMinute=sunday?Math.max(0,Math.min(660,...appointmentStarts)):(specialStart?Math.max(0,Math.min(...appointmentStarts)):660);
-                const endMinute=sunday?Math.min(1440,Math.max(1140,...appointmentEnds)):(specialEnd?Math.min(1440,Math.max(...appointmentEnds)):1140);
+                const opening = lyistlaBusinessOpenMinutes();
+                const closing = lyistlaBusinessCloseMinutes();
+                const specialStart=appointmentStarts.some(value=>value<opening);
+                const specialEnd=appointmentEnds.some(value=>value>closing);
+                const startMinute=sunday?Math.max(0,Math.min(opening,...appointmentStarts)):(specialStart?Math.max(0,Math.min(...appointmentStarts)):opening);
+                const endMinute=sunday?Math.min(1440,Math.max(closing,...appointmentEnds)):(specialEnd?Math.min(1440,Math.max(...appointmentEnds)):closing);
 
                 for(let minute=startMinute;minute<endMinute;minute+=30){
                     const slotEnd=minute+30;
                     const appt=active.find(a=>minute<lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30)&&slotEnd>lyistlaMinutes(a.appointment_time));
                     const block=lyistlaBlocks.find(b=>minute<lyistlaMinutes(b.end_time)&&slotEnd>lyistlaMinutes(b.start_time));
                     const time=lyistlaClock(minute);
-                    const special=sunday||minute<660||minute>=1140;
+                    const special=sunday||minute<opening||minute>=closing;
                     const btn=document.createElement('button');
                     btn.type='button';
                     btn.className='btn light';
@@ -3967,8 +4004,10 @@ let data = loadData();
         });
         document.getElementById('lyistla-block-day')?.addEventListener('click',async()=>{
             const date=lyistlaDayInput.value;
-            if(!date||!confirm(`¿Bloquear ${lyistlaReadableDate(date)} de 11:00 a 19:00? Las citas ya existentes no se cancelan automáticamente.`))return;
-            const {error}=await supabaseClient.from('lyistla_blocks').insert({block_date:date,start_time:'11:00',end_time:'19:00',reason:'Día bloqueado'});
+            const openTime=data.settings.open||'09:00';
+            const closeTime=data.settings.close||'19:00';
+            if(!date||!confirm(`¿Bloquear ${lyistlaReadableDate(date)} de ${openTime} a ${closeTime}? Las citas ya existentes no se cancelan automáticamente.`))return;
+            const {error}=await supabaseClient.from('lyistla_blocks').insert({block_date:date,start_time:openTime,end_time:closeTime,reason:'Día bloqueado'});
             if(error)alert(error.message);else await lyistlaLoadDay();
         });
 
