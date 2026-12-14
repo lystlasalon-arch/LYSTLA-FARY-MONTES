@@ -2943,6 +2943,7 @@ let data = loadData();
             $('login-screen').hidden = false;
             $('login-message').textContent = message;
             $('login-form').hidden = false;
+            $('password-recovery-form').hidden = true;
 
         }
 
