@@ -400,7 +400,77 @@
         } finally { button.disabled = false; }
     }
 
+
+    let inventoryProducts = [];
+    let inventoryHistory = [];
+
+    function renderInventory() {
+        const list = el("inventory-products");
+        const select = el("inventory-product");
+        if (!list || !select) return;
+        const current = select.value;
+        select.innerHTML = '<option value="">Selecciona un producto</option>' + inventoryProducts.map(function (p) {
+            return '<option value="' + p.id + '">' + esc(p.name) + ' · ' + p.stock + ' pzas.</option>';
+        }).join("");
+        select.value = current;
+        const low = inventoryProducts.filter(function (p) { return p.active !== false && Number(p.stock) <= 3; }).length;
+        const total = inventoryProducts.reduce(function (n,p) { return n + Number(p.stock || 0); },0);
+        el("inventory-summary").innerHTML =
+            '<div><span>Productos registrados</span><strong>' + inventoryProducts.length + '</strong></div>' +
+            '<div><span>Unidades en existencia</span><strong>' + total + '</strong></div>' +
+            '<div><span>Por agotarse (3 o menos)</span><strong>' + low + '</strong></div>';
+        list.innerHTML = inventoryProducts.length ? inventoryProducts.map(function (p) {
+            const alert = Number(p.stock) <= 3 && p.active !== false;
+            return '<article class="module-row"><div class="module-row-main"><div class="module-row-title">' + esc(p.name) + '</div><div class="module-row-meta">' + esc(p.category || "General") + ' · ' + money(p.price) + '</div></div><div class="module-row-actions"><strong>' + Number(p.stock) + ' pzas.</strong>' + (alert ? '<span class="status pendiente">Stock bajo</span>' : '<span class="status confirmada">Disponible</span>') + '</div></article>';
+        }).join("") : '<div class="empty">Todavía no hay productos. Primero registra productos en la sección Productos.</div>';
+        el("inventory-history").innerHTML = inventoryHistory.length ? inventoryHistory.map(function (m) {
+            const type = {entrada:"Entrada",salida:"Salida",ajuste:"Ajuste"}[m.movement_type] || m.movement_type;
+            return '<article class="module-row"><div class="module-row-main"><div class="module-row-title">' + esc(m.lystla_products && m.lystla_products.name || "Producto") + ' · ' + type + '</div><div class="module-row-meta">' + esc(new Date(m.created_at).toLocaleString("es-MX")) + ' · ' + esc(m.notes || "Sin observaciones") + '</div></div><div class="module-row-actions"><strong>' + m.stock_before + ' → ' + m.stock_after + '</strong></div></article>';
+        }).join("") : '<div class="empty">Todavía no hay movimientos registrados.</div>';
+    }
+
+    async function loadInventory() {
+        const [productsResult, historyResult] = await Promise.all([
+            supabaseClient.from("lystla_products").select("id,name,category,price,stock,active").order("name"),
+            supabaseClient.from("lystla_inventory_movements").select("id,product_id,movement_type,quantity,stock_before,stock_after,notes,created_at,lystla_products(name)").order("created_at",{ascending:false}).limit(100)
+        ]);
+        if (productsResult.error) throw productsResult.error;
+        if (historyResult.error) throw historyResult.error;
+        inventoryProducts = productsResult.data || [];
+        inventoryHistory = historyResult.data || [];
+        renderInventory();
+    }
+
+    async function saveInventoryMovement(event) {
+        event.preventDefault();
+        const productId = el("inventory-product").value;
+        const type = el("inventory-type").value;
+        const quantity = Number(el("inventory-quantity").value);
+        const notes = el("inventory-notes").value.trim();
+        if (!productId || !Number.isInteger(quantity) || quantity < 0 || (type !== "ajuste" && quantity === 0)) {
+            toast("Selecciona un producto y una cantidad válida. El ajuste permite establecer cero existencias.");
+            return;
+        }
+        const button = el("inventory-save");
+        button.disabled = true;
+        try {
+            const result = await supabaseClient.rpc("lystla_register_inventory_movement", {
+                p_product_id:productId,
+                p_movement_type:type,
+                p_quantity:quantity,
+                p_notes:notes
+            });
+            if (result.error) throw result.error;
+            el("inventory-form").reset();
+            await loadInventory();
+            toast("Movimiento de inventario registrado.");
+        } catch (error) { fail("No se pudo registrar el movimiento",error); }
+        finally { button.disabled = false; }
+    }
+
     function bind() {
+        el("inventory-form").addEventListener("submit",saveInventoryMovement);
+        el("inventory-refresh").addEventListener("click",function () { loadInventory().catch(function (e) { fail("No se pudo actualizar el inventario",e); }); });
         el("staff-form").addEventListener("submit",saveStaff);
         el("chair-form").addEventListener("submit",saveChair);
         el("cash-open-form").addEventListener("submit",openCash);
@@ -423,6 +493,7 @@
             if (chairEdit) editChair(chairEdit.dataset.chairEdit);
             if (tab) {
                 const t = tab.dataset.tab;
+                if (t === "inventario") loadInventory().catch(function (e) { fail("No se pudo cargar inventario",e); });
                 if (t === "sillones") loadChairs().catch(function (e) { fail("No se pudieron cargar sillones",e); });
                 if (t === "personal") loadStaff().catch(function (e) { fail("No se pudo cargar personal",e); });
                 if (t === "caja") loadCash().catch(function (e) { fail("No se pudo cargar caja",e); });
