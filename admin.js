@@ -3160,14 +3160,30 @@ let data = loadData();
         }
 
         document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+            const input = document.getElementById(toggle.dataset.passwordToggle);
+            if (!input) return;
+
+            // Evita que Android WebView quite el foco del campo al tocar el botón.
+            toggle.addEventListener('pointerdown', (event) => {
+                event.preventDefault();
+            });
+
             toggle.addEventListener('click', () => {
-                const input = document.getElementById(toggle.dataset.passwordToggle);
-                if (!input) return;
                 const visible = input.type === 'password';
+                const start = input.selectionStart;
+                const end = input.selectionEnd;
+
                 input.type = visible ? 'text' : 'password';
                 toggle.textContent = visible ? 'Ocultar' : 'Mostrar';
                 toggle.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
                 toggle.setAttribute('aria-pressed', String(visible));
+
+                input.focus({ preventScroll: true });
+                try {
+                    if (typeof start === 'number' && typeof end === 'number') {
+                        input.setSelectionRange(start, end);
+                    }
+                } catch (_) {}
             });
         });
 
