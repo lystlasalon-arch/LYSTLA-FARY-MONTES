@@ -3038,7 +3038,8 @@ let data = loadData();
                 });
 
                 if (error) {
-                    errorLabel.textContent = 'No fue posible iniciar sesión. Revisa tus datos.';
+                    console.error('Error real de inicio de sesión Supabase:', error);
+                    errorLabel.textContent = 'Supabase: ' + (error.message || 'Error de autenticación') + (error.code ? ' (' + error.code + ')' : '');
                     errorLabel.hidden = false;
                     return;
                 }
