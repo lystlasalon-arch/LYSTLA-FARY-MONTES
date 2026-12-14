@@ -1,0 +1,60 @@
+name: Lystla admin checks
+
+on:
+  push:
+    branches:
+      - integracion-admin-limpio-lystla
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check admin JavaScript syntax
+        run: node --check admin.js
+
+      - name: Check admin asset references and element IDs
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("admin.html").read_text(encoding="utf-8")
+          js = Path("admin.js").read_text(encoding="utf-8")
+          css = Path("admin.css").read_text(encoding="utf-8")
+
+          assert 'href="admin.css"' in html, "admin.css no está enlazado"
+          assert 'src="admin.js"' in html, "admin.js no está enlazado"
+          assert "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" in html, "La versión de Supabase JS no está fijada"
+
+          ids = set(re.findall(r' id="([^"]+)"', html))
+          refs = set()
+          for quote in ("'", '"'):
+              marker = "$(" + quote
+              offset = 0
+              while True:
+                  start = js.find(marker, offset)
+                  if start < 0:
+                      break
+                  end = js.find(quote + ")", start + len(marker))
+                  if end < 0:
+                      break
+                  refs.add(js[start + len(marker):end])
+                  offset = end + 2
+
+          missing = sorted(refs - ids)
+          assert not missing, "IDs ausentes en admin.html: " + ", ".join(missing)
+          assert len(css) > 1000, "admin.css parece incompleto"
+
+          print(f"OK: {len(ids)} IDs revisados; admin.js, admin.css y Supabase JS conectados.")
+          PY
