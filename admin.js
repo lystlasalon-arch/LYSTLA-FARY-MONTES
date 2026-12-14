@@ -2944,6 +2944,9 @@ let data = loadData();
             $('login-message').textContent = message;
             $('login-form').hidden = false;
             $('password-recovery-form').hidden = true;
+            $('recovery-new-password').value = '';
+            $('recovery-confirm-password').value = '';
+            $('recovery-error').hidden = true;
 
         }
 
