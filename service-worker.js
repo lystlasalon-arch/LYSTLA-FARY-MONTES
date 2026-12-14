@@ -144,6 +144,8 @@ self.addEventListener('fetch', (event) => {
 
     if (
         url.pathname.endsWith('/admin.html') ||
+        url.pathname.endsWith('/admin.js') ||
+        url.pathname.endsWith('/admin.css') ||
         url.pathname.includes('/auth/') ||
         url.pathname.includes('/rest/v1/') ||
         url.pathname.includes('/storage/v1/')
