@@ -3159,6 +3159,18 @@ let data = loadData();
 
         }
 
+        document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+            toggle.addEventListener('click', () => {
+                const input = document.getElementById(toggle.dataset.passwordToggle);
+                if (!input) return;
+                const visible = input.type === 'password';
+                input.type = visible ? 'text' : 'password';
+                toggle.textContent = visible ? 'Ocultar' : 'Mostrar';
+                toggle.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                toggle.setAttribute('aria-pressed', String(visible));
+            });
+        });
+
         $('login-form').addEventListener('submit', async (event) => {
 
             event.preventDefault();
