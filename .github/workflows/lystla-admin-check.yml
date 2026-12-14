@@ -33,13 +33,13 @@ jobs:
           js = Path("admin.js").read_text(encoding="utf-8")
           css = Path("admin.css").read_text(encoding="utf-8")
 
-          assert re.search(r'<link[^>]+href="admin\\.css"', html, re.I), "admin.css no está enlazado"
-          assert re.search(r'<script[^>]+src="admin\\.js"', html, re.I), "admin.js no está enlazado"
+          assert 'href="admin.css"' in html, "admin.css no está enlazado"
+          assert 'src="admin.js"' in html, "admin.js no está enlazado"
           assert "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" in html, "La versión de Supabase JS no está fijada"
 
-          ids = set(re.findall(r'\\bid="([^"]+)"', html))
-          refs = set(re.findall(r"""\\$\\("([^"]+)"\\)""", js))
-          refs.update(re.findall(r"\\$\\('([^']+)'\\)", js))
+          ids = set(re.findall(r' id="([^"]+)"', html))
+          refs = set(re.findall(r"\\$\\('([^']+)'\\)", js))
+          refs.update(re.findall(r'\\$\\("([^"]+)"\\)', js))
           missing = sorted(refs - ids)
           assert not missing, "IDs ausentes en admin.html: " + ", ".join(missing)
           assert len(css) > 1000, "admin.css parece incompleto"
