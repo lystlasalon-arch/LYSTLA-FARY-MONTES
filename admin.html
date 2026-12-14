@@ -287,7 +287,12 @@
                 Promociones
             </button>
 
-            </nav>
+            <button class="tab" data-tab="sillones" type="button">Sillones</button>
+            <button class="tab" data-tab="personal" type="button">Personal</button>
+            <button class="tab" data-tab="caja" type="button">Caja</button>
+            <button class="tab" data-tab="configuracion" type="button">Configuración</button>
+
+        </nav>
 
 
         <!-- =========================================
@@ -490,6 +495,84 @@
         </section>
 
 
+
+        <section id="view-sillones" class="view" hidden>
+            <div class="panel">
+                <h2>Sillones y estaciones</h2>
+                <p class="muted small">Registra cada estación de trabajo, su estado y la persona responsable.</p>
+                <form id="chair-form" class="module-form">
+                    <input type="hidden" id="chair-id">
+                    <div class="form-grid">
+                        <div class="field"><label for="chair-name">Nombre del sillón o estación</label><input id="chair-name" required maxlength="60" placeholder="Sillón 1"></div>
+                        <div class="field"><label for="chair-location">Área</label><input id="chair-location" maxlength="80" placeholder="Corte / color / manicure"></div>
+                        <div class="field"><label for="chair-staff">Responsable habitual</label><select id="chair-staff"><option value="">Sin asignar</option></select></div>
+                        <div class="field"><label for="chair-status">Estado</label><select id="chair-status"><option value="disponible">Disponible</option><option value="mantenimiento">En mantenimiento</option><option value="inactivo">Inactivo</option></select></div>
+                        <div class="field full"><label for="chair-notes">Observaciones</label><textarea id="chair-notes" maxlength="300"></textarea></div>
+                    </div>
+                    <div class="form-actions"><button class="btn" type="submit" id="chair-save">Guardar sillón</button><button class="btn light" type="button" id="chair-cancel" hidden>Cancelar edición</button></div>
+                </form>
+                <div id="chairs-list" class="module-list"><div class="empty">Cargando sillones…</div></div>
+            </div>
+        </section>
+
+        <section id="view-personal" class="view" hidden>
+            <div class="panel">
+                <h2>Personal del salón</h2>
+                <p class="muted small">Directorio del equipo, especialidad y contacto. Permite asignar integrantes a sillones y reservaciones.</p>
+                <div class="notice">Este directorio organiza al equipo, pero no crea cuentas de acceso ni contraseñas individuales.</div>
+                <form id="staff-form" class="module-form">
+                    <input type="hidden" id="staff-id">
+                    <div class="form-grid">
+                        <div class="field"><label for="staff-name">Nombre completo</label><input id="staff-name" required minlength="2" maxlength="90"></div>
+                        <div class="field"><label for="staff-role">Puesto o especialidad</label><input id="staff-role" required maxlength="50" placeholder="Estilista, uñas, colorista…"></div>
+                        <div class="field"><label for="staff-phone">Teléfono</label><input id="staff-phone" type="tel" maxlength="20"></div>
+                        <div class="field"><label for="staff-email">Correo electrónico</label><input id="staff-email" type="email" maxlength="120"></div>
+                        <div class="field full"><label for="staff-notes">Notas</label><textarea id="staff-notes" maxlength="300"></textarea></div>
+                    </div>
+                    <div class="form-actions"><button class="btn" type="submit" id="staff-save">Guardar integrante</button><button class="btn light" type="button" id="staff-cancel" hidden>Cancelar edición</button></div>
+                </form>
+                <div id="staff-list" class="module-list"><div class="empty">Cargando personal…</div></div>
+            </div>
+        </section>
+
+        <section id="view-caja" class="view" hidden>
+            <div class="panel">
+                <div class="panel-header"><div><h2>Caja del salón</h2><p class="muted small">Apertura, ingresos, egresos y corte de caja.</p></div><button type="button" class="btn light" id="cash-refresh">Actualizar</button></div>
+                <div id="cash-status" class="module-list"><div class="empty">Consultando caja…</div></div>
+                <div id="cash-open-wrap" hidden>
+                    <h3>Abrir caja</h3>
+                    <form id="cash-open-form" class="form-grid">
+                        <div class="field"><label for="cash-opening">Fondo inicial en efectivo</label><input id="cash-opening" type="number" min="0" step="0.01" value="0" required></div>
+                        <div class="field"><label for="cash-open-notes">Notas de apertura</label><input id="cash-open-notes" maxlength="180"></div>
+                        <div class="field full"><button class="btn" type="submit">Abrir caja</button></div>
+                    </form>
+                </div>
+                <div id="cash-active-wrap" hidden>
+                    <div class="module-summary" id="cash-summary"></div>
+                    <h3>Registrar movimiento</h3>
+                    <form id="cash-movement-form" class="form-grid">
+                        <div class="field"><label for="cash-type">Movimiento</label><select id="cash-type"><option value="ingreso">Ingreso</option><option value="egreso">Egreso</option></select></div>
+                        <div class="field"><label for="cash-category">Categoría</label><select id="cash-category"><option>Servicio</option><option>Producto</option><option>Abono</option><option>Compra / insumo</option><option>Gasto operativo</option><option>Otro</option></select></div>
+                        <div class="field"><label for="cash-description">Concepto</label><input id="cash-description" required minlength="2" maxlength="180"></div>
+                        <div class="field"><label for="cash-amount">Importe</label><input id="cash-amount" type="number" min="0.01" step="0.01" required></div>
+                        <div class="field"><label for="cash-method">Forma de pago</label><select id="cash-method"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></select></div>
+                        <div class="field full"><button class="btn" type="submit">Guardar movimiento</button></div>
+                    </form>
+                    <h3>Movimientos de esta caja</h3>
+                    <div id="cash-movements" class="module-list"></div>
+                    <div class="module-close">
+                        <h3>Cerrar caja</h3>
+                        <form id="cash-close-form" class="form-grid">
+                            <div class="field"><label for="cash-closing">Efectivo contado al cierre</label><input id="cash-closing" type="number" min="0" step="0.01" required></div>
+                            <div class="field"><label for="cash-close-notes">Notas del corte</label><input id="cash-close-notes" maxlength="180"></div>
+                            <div class="field full"><button class="btn danger" type="submit">Cerrar caja y generar corte</button></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="panel"><h3>Cortes anteriores</h3><div id="cash-history" class="module-list"><div class="empty">Cargando historial…</div></div></div>
+        </section>
+
         <!-- =========================================
              24. CONFIGURACIÓN DEL SALÓN
         ========================================= -->
@@ -585,16 +668,20 @@
             </div>
 
 
+
             <div class="panel">
-
-                <h2>
-                    Próximas herramientas
-                </h2>
-
-                <p class="muted small">
-                    La administración de personal, portada, logotipo, vacaciones y recordatorios automáticos se habilitará en una fase posterior. Los recordatorios actuales se envían manualmente desde la agenda.
-                </p>
-
+                <h2>Imagen e identidad del salón</h2>
+                <p class="muted small">Sube la portada y el logotipo que se mostrarán en la tienda pública.</p>
+                <div class="form-grid">
+                    <div class="field"><label for="branding-cover">Fotografía de portada</label><input id="branding-cover" type="file" accept="image/jpeg,image/png,image/webp"><img id="branding-cover-preview" class="branding-preview" alt="Vista previa de portada" hidden></div>
+                    <div class="field"><label for="branding-logo">Logotipo</label><input id="branding-logo" type="file" accept="image/jpeg,image/png,image/webp"><img id="branding-logo-preview" class="branding-logo-preview" alt="Vista previa del logotipo" hidden></div>
+                </div>
+                <div class="form-actions"><button type="button" class="btn" id="branding-save">Guardar imágenes</button></div>
+                <p class="muted small" id="branding-status">La tienda conservará la portada actual hasta que guardes una nueva.</p>
+            </div>
+            <div class="panel">
+                <h2>Recordatorios a clientes</h2>
+                <p class="muted small">La agenda prepara mensajes de confirmación y recordatorio para WhatsApp. El envío automático requiere conectar WhatsApp Business Platform y credenciales oficiales; esa conexión externa no está configurada aún.</p>
             </div>
 
         </section>
@@ -696,6 +783,7 @@
     ========================================= -->
 
     <script src="admin.js"></script>
+    <script src="admin-modules.js"></script>
 
 </body>
 
