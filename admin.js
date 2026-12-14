@@ -3703,7 +3703,7 @@ let data = loadData();
         }
         function lyistlaIsSpecial(a){
             const t=lyistlaMinutes(a.appointment_time),dur=Number(a.duration_minutes||30);
-            return new Date(`${a.appointment_date}T12:00:00Z`).getUTCDay()===0 || t<660 || t+dur>1140 || String(a.notes||'').includes('[HORARIO ESPECIAL]');
+            return new Date(`${a.appointment_date}T12:00:00Z`).getUTCDay()===0 || t<lyistlaBusinessOpenMinutes() || t+dur>lyistlaBusinessCloseMinutes() || String(a.notes||'').includes('[HORARIO ESPECIAL]');
         }
         lyistlaDayInput.value=lyistlaLocalToday();
         let lyistlaAppointments=[];
