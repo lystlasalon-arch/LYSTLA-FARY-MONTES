@@ -146,6 +146,8 @@ self.addEventListener('fetch', (event) => {
         url.pathname.endsWith('/admin.html') ||
         url.pathname.endsWith('/admin.js') ||
         url.pathname.endsWith('/admin.css') ||
+        url.pathname.endsWith('/admin-modules.js') ||
+        url.pathname.endsWith('/branding-public.js') ||
         url.pathname.includes('/auth/') ||
         url.pathname.includes('/rest/v1/') ||
         url.pathname.includes('/storage/v1/')
