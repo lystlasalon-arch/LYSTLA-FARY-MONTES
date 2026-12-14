@@ -2144,7 +2144,7 @@ let data = loadData();
                         throw new Error('No se pudo reducir la fotografía al tamaño permitido. Prueba con otra imagen.');
                     }
 
-                    const nombreBase = archivo.name.replace(/\\.[^.]+$/, '') || 'fotografia';
+                    const nombreBase = archivo.name.replace(/\.[^.]+$/, '') || 'fotografia';
                     return new File(
                         [blob],
                         nombreBase + '.webp',
@@ -2162,7 +2162,7 @@ let data = loadData();
 
                     if (
                         !tipoImagen ||
-                        !['jpg', 'png', 'webp'].includes(extensionImagen(imagen)) ||
+                        !['jpg', 'png', 'webp'].includes(extensionImagen(imagen))
                     ) {
 
                         showToast(
