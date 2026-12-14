@@ -1257,13 +1257,7 @@ let data = loadData();
                 );
 
 
-                fields += fieldHTML(
-                    'stock',
-                    'Existencias',
-                    item.stock ?? 0,
-                    'number',
-                    true
-                );
+                fields += '<p class="muted small">Las existencias se administran desde el módulo Inventario para conservar el historial de movimientos.</p>';
 
 
                                 fields += `
@@ -2063,30 +2057,8 @@ let data = loadData();
                     registro.duration = duracion;
 
                 } else {
-
-                    const existencias = Number(
-                        formulario.elements[
-                            'stock'
-                        ].value
-                    );
-
-
-                    if (
-                        !Number.isInteger(existencias) ||
-                        existencias < 0
-                    ) {
-
-                        showToast(
-                            'Revisa las existencias del producto.'
-                        );
-
-                        return;
-
-                    }
-
-
-                    registro.stock = existencias;
-
+                    // El stock solo cambia mediante el módulo Inventario.
+                    // Al crear productos, Supabase asigna existencias iniciales en cero.
                 }
 
 
@@ -2343,7 +2315,7 @@ let data = loadData();
                 } else {
 
                     nuevoElemento.stock =
-                        registroGuardado.stock;
+                        Number(registroGuardado.stock || 0);
 
                 }
 
