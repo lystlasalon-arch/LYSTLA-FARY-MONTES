@@ -3822,8 +3822,8 @@ let data = loadData();
             if (!appointment) return;
             const date = $('reschedule-date').value;
             const time = $('reschedule-time').value;
-            if (!date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
-                alert('Revisa la nueva fecha y hora.');
+            if (!date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || Number(time.slice(3, 5)) % 30 !== 0) {
+                alert('Revisa la fecha y elige una hora en intervalos de 30 minutos.');
                 return;
             }
             if (date < lyistlaLocalToday()) {
