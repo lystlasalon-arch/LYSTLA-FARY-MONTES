@@ -710,3 +710,32 @@
 .assignment-controls label { font-size: 11px; color: var(--muted); display: grid; gap: 4px; }
 .assignment-controls select { min-width: 0; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: white; padding: 8px; color: var(--plum); }
 @media (max-width:700px) { .module-row { display: grid; } .module-row-actions { justify-content: flex-start; } .module-summary { grid-template-columns: 1fr; } .assignment-controls { grid-template-columns: 1fr; } }
+
+
+/* Control para mostrar u ocultar contraseñas */
+.password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.password-input-wrap input {
+    width: 100%;
+    padding-right: 76px;
+}
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--plum, #6b4655);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px;
+}
+.password-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 5px;
+}
