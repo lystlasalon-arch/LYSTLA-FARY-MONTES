@@ -279,6 +279,8 @@
                 Productos
             </button>
 
+            <button class="tab" data-tab="inventario" type="button">Inventario</button>
+
             <button
                 class="tab"
                 data-tab="promociones"
@@ -456,6 +458,35 @@
 
         </section>
 
+
+        <section id="view-inventario" class="view" hidden>
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Inventario</h2>
+                        <p class="muted small">Entradas, salidas, ajustes y existencias de productos de venta.</p>
+                    </div>
+                    <button type="button" class="btn light" id="inventory-refresh">Actualizar</button>
+                </div>
+                <div class="module-summary" id="inventory-summary"></div>
+                <h3>Registrar movimiento</h3>
+                <form id="inventory-form" class="form-grid">
+                    <div class="field"><label for="inventory-product">Producto</label><select id="inventory-product" required><option value="">Selecciona un producto</option></select></div>
+                    <div class="field"><label for="inventory-type">Tipo de movimiento</label><select id="inventory-type" required><option value="entrada">Entrada</option><option value="salida">Salida</option><option value="ajuste">Ajustar existencia</option></select></div>
+                    <div class="field"><label for="inventory-quantity">Cantidad</label><input id="inventory-quantity" type="number" min="1" step="1" required></div>
+                    <div class="field full"><label for="inventory-notes">Observaciones</label><input id="inventory-notes" maxlength="250" placeholder="Compra, reposición, merma, conteo físico…"></div>
+                    <div class="field full"><button class="btn" type="submit" id="inventory-save">Guardar movimiento</button></div>
+                </form>
+            </div>
+            <div class="panel">
+                <h3>Existencias actuales</h3>
+                <div id="inventory-products" class="module-list"><div class="empty">Cargando inventario…</div></div>
+            </div>
+            <div class="panel">
+                <h3>Historial de movimientos</h3>
+                <div id="inventory-history" class="module-list"><div class="empty">Cargando movimientos…</div></div>
+            </div>
+        </section>
 
         <!-- =========================================
              23. MÓDULO DE PROMOCIONES
@@ -892,8 +923,8 @@
             }
 
             setMessage("Iniciando el administrador…");
-            await loadScript("./admin.js?v=20261213-2", 12000);
-            await loadScript("./admin-modules.js?v=20261213-2", 12000);
+            await loadScript("./admin.js?v=20261213-3", 12000);
+            await loadScript("./admin-modules.js?v=20261213-3", 12000);
         }
 
         boot().catch(function (error) {
