@@ -25,7 +25,7 @@
         rel="stylesheet"
     >
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+    <!-- Supabase se carga con respaldo automático al final de la página. -->
 
     <link rel="stylesheet" href="admin.css">
 
@@ -782,8 +782,126 @@
          27. JAVASCRIPT
     ========================================= -->
 
-    <script src="admin.js"></script>
-    <script src="admin-modules.js"></script>
+    <script>
+    (function () {
+        "use strict";
+
+        var message = document.getElementById("login-message");
+        var loginForm = document.getElementById("login-form");
+        var card = document.querySelector(".login-card");
+
+        function setMessage(text) {
+            if (message) message.textContent = text;
+        }
+
+        function loadScript(url, timeoutMs) {
+            return new Promise(function (resolve, reject) {
+                var script = document.createElement("script");
+                var finished = false;
+                var timer = setTimeout(function () {
+                    if (finished) return;
+                    finished = true;
+                    script.remove();
+                    reject(new Error("Tiempo agotado al cargar " + url));
+                }, timeoutMs || 10000);
+
+                script.async = true;
+                script.src = url;
+
+                script.onload = function () {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    resolve();
+                };
+
+                script.onerror = function () {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    script.remove();
+                    reject(new Error("No se pudo descargar " + url));
+                };
+
+                document.head.appendChild(script);
+            });
+        }
+
+        function showRecovery(messageText) {
+            setMessage(messageText);
+            if (loginForm) loginForm.hidden = true;
+
+            if (card && !document.getElementById("admin-loader-retry")) {
+                var retry = document.createElement("button");
+                retry.id = "admin-loader-retry";
+                retry.type = "button";
+                retry.className = "btn light";
+                retry.textContent = "Reintentar conexión";
+                retry.style.marginTop = "12px";
+                retry.addEventListener("click", function () {
+                    window.location.reload();
+                });
+                card.appendChild(retry);
+            }
+        }
+
+        window.addEventListener("error", function (event) {
+            if (event && event.message) {
+                console.error("Error al iniciar el administrador:", event.message);
+                setMessage("Error al iniciar el administrador. Recarga la página; si continúa, avísanos para revisar la conexión.");
+            }
+        });
+
+        window.addEventListener("unhandledrejection", function (event) {
+            console.error("Error no controlado del administrador:", event.reason);
+        });
+
+        async function boot() {
+            setMessage("Preparando conexión segura…");
+
+            var sdkSources = [
+                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0",
+                "https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+            ];
+
+            var sdkLoaded = false;
+            var sdkError = null;
+
+            for (var i = 0; i < sdkSources.length; i++) {
+                try {
+                    setMessage(i === 0
+                        ? "Conectando con el servicio seguro…"
+                        : "Reintentando conexión segura…");
+
+                    await loadScript(sdkSources[i], 10000);
+
+                    if (window.supabase && typeof window.supabase.createClient === "function") {
+                        sdkLoaded = true;
+                        break;
+                    }
+
+                    throw new Error("El archivo de autenticación no expuso la librería esperada.");
+                } catch (error) {
+                    sdkError = error;
+                    console.warn("No se pudo usar el proveedor de autenticación:", error);
+                }
+            }
+
+            if (!sdkLoaded) {
+                throw sdkError || new Error("No se pudo cargar la librería de autenticación.");
+            }
+
+            setMessage("Iniciando el administrador…");
+            await loadScript("./admin.js?v=20261213-2", 12000);
+            await loadScript("./admin-modules.js?v=20261213-2", 12000);
+        }
+
+        boot().catch(function (error) {
+            console.error("No fue posible iniciar el administrador de Lystla:", error);
+            showRecovery("No se pudo iniciar la conexión segura. Comprueba tu internet y pulsa «Reintentar conexión».");
+        });
+    })();
+    </script>
 
 </body>
 
