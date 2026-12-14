@@ -38,8 +38,20 @@ jobs:
           assert "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" in html, "La versión de Supabase JS no está fijada"
 
           ids = set(re.findall(r' id="([^"]+)"', html))
-          refs = set(re.findall(r"\\$\\('([^']+)'\\)", js))
-          refs.update(re.findall(r'\\$\\("([^"]+)"\\)', js))
+          refs = set()
+          for quote in ("'", '"'):
+              marker = "$(" + quote
+              offset = 0
+              while True:
+                  start = js.find(marker, offset)
+                  if start < 0:
+                      break
+                  end = js.find(quote + ")", start + len(marker))
+                  if end < 0:
+                      break
+                  refs.add(js[start + len(marker):end])
+                  offset = end + 2
+
           missing = sorted(refs - ids)
           assert not missing, "IDs ausentes en admin.html: " + ", ".join(missing)
           assert len(css) > 1000, "admin.css parece incompleto"
