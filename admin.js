@@ -25,7 +25,7 @@ const initialData = {
 
         phone: '',
 
-        open: '09:00',
+        open: '11:00',
 
         close: '19:00',
 
@@ -3670,7 +3670,7 @@ let data = loadData();
         }
         function lyistlaIsSpecial(a){
             const t=lyistlaMinutes(a.appointment_time),dur=Number(a.duration_minutes||30);
-            return new Date(`${a.appointment_date}T12:00:00Z`).getUTCDay()===0 || t<540 || t+dur>1140 || String(a.notes||'').includes('[HORARIO ESPECIAL]');
+            return new Date(`${a.appointment_date}T12:00:00Z`).getUTCDay()===0 || t<660 || t+dur>1140 || String(a.notes||'').includes('[HORARIO ESPECIAL]');
         }
         lyistlaDayInput.value=lyistlaLocalToday();
         let lyistlaAppointments=[];
@@ -3705,7 +3705,7 @@ let data = loadData();
             const sunday=new Date(`${a.appointment_date}T12:00:00Z`).getUTCDay()===0;
             if(sunday)return [];
             const times=[];
-            for(let m=540;m+duration<=1140;m+=30){
+            for(let m=660;m+duration<=1140;m+=30){
                 if(a.appointment_date===lyistlaLocalToday()){
                     const now=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
                     if(m<=lyistlaMinutes(now))continue;
@@ -3827,7 +3827,7 @@ let data = loadData();
                     alert('Ese horario ya está ocupado o bloqueado. Elige otro.');
                     return;
                 }
-                if (start < 540 || end > 1140 ||
+                if (start < 660 || end > 1140 ||
                     new Date(`${date}T12:00:00Z`).getUTCDay() === 0) {
                     if (!confirm('Este horario está fuera del horario habitual. ¿Deseas guardarlo como horario especial?')) return;
                 }
@@ -3911,9 +3911,9 @@ let data = loadData();
                 const sunday=new Date(date+'T12:00:00Z').getUTCDay()===0;
                 const appointmentStarts=active.map(a=>lyistlaMinutes(a.appointment_time));
                 const appointmentEnds=active.map(a=>lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30));
-                const specialStart=appointmentStarts.some(value=>value<540);
+                const specialStart=appointmentStarts.some(value=>value<660);
                 const specialEnd=appointmentEnds.some(value=>value>1140);
-                const startMinute=sunday?Math.max(0,Math.min(540,...appointmentStarts)):(specialStart?Math.max(0,Math.min(...appointmentStarts)):540);
+                const startMinute=sunday?Math.max(0,Math.min(660,...appointmentStarts)):(specialStart?Math.max(0,Math.min(...appointmentStarts)):660);
                 const endMinute=sunday?Math.min(1440,Math.max(1140,...appointmentEnds)):(specialEnd?Math.min(1440,Math.max(...appointmentEnds)):1140);
 
                 for(let minute=startMinute;minute<endMinute;minute+=30){
@@ -3921,7 +3921,7 @@ let data = loadData();
                     const appt=active.find(a=>minute<lyistlaMinutes(a.appointment_time)+Number(a.duration_minutes||30)&&slotEnd>lyistlaMinutes(a.appointment_time));
                     const block=lyistlaBlocks.find(b=>minute<lyistlaMinutes(b.end_time)&&slotEnd>lyistlaMinutes(b.start_time));
                     const time=lyistlaClock(minute);
-                    const special=sunday||minute<540||minute>=1140;
+                    const special=sunday||minute<660||minute>=1140;
                     const btn=document.createElement('button');
                     btn.type='button';
                     btn.className='btn light';
@@ -3967,8 +3967,8 @@ let data = loadData();
         });
         document.getElementById('lyistla-block-day')?.addEventListener('click',async()=>{
             const date=lyistlaDayInput.value;
-            if(!date||!confirm(`¿Bloquear ${lyistlaReadableDate(date)} de 09:00 a 19:00? Las citas ya existentes no se cancelan automáticamente.`))return;
-            const {error}=await supabaseClient.from('lyistla_blocks').insert({block_date:date,start_time:'09:00',end_time:'19:00',reason:'Día bloqueado'});
+            if(!date||!confirm(`¿Bloquear ${lyistlaReadableDate(date)} de 11:00 a 19:00? Las citas ya existentes no se cancelan automáticamente.`))return;
+            const {error}=await supabaseClient.from('lyistla_blocks').insert({block_date:date,start_time:'11:00',end_time:'19:00',reason:'Día bloqueado'});
             if(error)alert(error.message);else await lyistlaLoadDay();
         });
 
