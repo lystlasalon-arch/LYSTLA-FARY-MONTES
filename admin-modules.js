@@ -447,8 +447,8 @@
         const type = el("inventory-type").value;
         const quantity = Number(el("inventory-quantity").value);
         const notes = el("inventory-notes").value.trim();
-        if (!productId || !Number.isInteger(quantity) || quantity < 1) {
-            toast("Selecciona un producto y una cantidad válida.");
+        if (!productId || !Number.isInteger(quantity) || quantity < 0 || (type !== "ajuste" && quantity === 0)) {
+            toast("Selecciona un producto y una cantidad válida. El ajuste permite establecer cero existencias.");
             return;
         }
         const button = el("inventory-save");
