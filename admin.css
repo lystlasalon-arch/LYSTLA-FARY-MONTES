@@ -676,3 +676,17 @@
     gap: 9px;
     margin-top: 18px;
 }
+
+
+/* Recuperación de acceso */
+#password-recovery-form {
+    margin-top: 18px;
+}
+
+#request-password-reset {
+    width: 100%;
+}
+
+#password-recovery-form .btn {
+    width: 100%;
+}
