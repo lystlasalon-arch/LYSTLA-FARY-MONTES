@@ -473,7 +473,7 @@
                 <form id="inventory-form" class="form-grid">
                     <div class="field"><label for="inventory-product">Producto</label><select id="inventory-product" required><option value="">Selecciona un producto</option></select></div>
                     <div class="field"><label for="inventory-type">Tipo de movimiento</label><select id="inventory-type" required><option value="entrada">Entrada</option><option value="salida">Salida</option><option value="ajuste">Ajustar existencia</option></select></div>
-                    <div class="field"><label for="inventory-quantity">Cantidad</label><input id="inventory-quantity" type="number" min="1" step="1" required></div>
+                    <div class="field"><label for="inventory-quantity">Cantidad</label><input id="inventory-quantity" type="number" min="0" step="1" required></div>
                     <div class="field full"><label for="inventory-notes">Observaciones</label><input id="inventory-notes" maxlength="250" placeholder="Compra, reposición, merma, conteo físico…"></div>
                     <div class="field full"><button class="btn" type="submit" id="inventory-save">Guardar movimiento</button></div>
                 </form>
