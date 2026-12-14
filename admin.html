@@ -67,6 +67,23 @@
 
                 <p id="login-error" class="login-error" role="alert" hidden></p>
 
+                <button class="btn light" id="request-password-reset" type="button" style="margin-top:12px;">
+                    Olvidé mi contraseña
+                </button>
+
+            </form>
+
+            <form id="password-recovery-form" hidden>
+                <div class="field">
+                    <label for="recovery-new-password">Nueva contraseña</label>
+                    <input id="recovery-new-password" type="password" minlength="8" required autocomplete="new-password">
+                </div>
+                <div class="field">
+                    <label for="recovery-confirm-password">Confirmar nueva contraseña</label>
+                    <input id="recovery-confirm-password" type="password" minlength="8" required autocomplete="new-password">
+                </div>
+                <button class="btn" id="save-recovery-password" type="submit">Guardar nueva contraseña</button>
+                <p id="recovery-error" class="login-error" role="alert" hidden></p>
             </form>
 
             <a href="index.html" class="btn light" style="display:inline-block;margin-top:16px;">
