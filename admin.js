@@ -25,7 +25,7 @@ const initialData = {
 
         phone: '',
 
-        open: '11:00',
+        open: '09:00',
 
         close: '19:00',
 
