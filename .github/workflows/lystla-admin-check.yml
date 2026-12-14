@@ -22,6 +22,8 @@ jobs:
 
       - name: Check admin JavaScript syntax
         run: node --check admin.js
+          node --check admin-modules.js
+          node --check branding-public.js
 
       - name: Check admin asset references and element IDs
         run: |
