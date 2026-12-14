@@ -3795,7 +3795,7 @@ let data = loadData();
             target.textContent='Consultando citas...';
             const today = lyistlaLocalToday();
             const {data:items,error}=await supabaseClient.from('lystla_appointments')
-                .select('id,client_name,client_phone,appointment_date,appointment_time,duration_minutes,status,notes,service_id')
+                .select('id,client_name,client_phone,appointment_date,appointment_time,duration_minutes,status,notes,service_id,staff_id,chair_id')
                 .gte('appointment_date',lyistlaDayShift(today,-365))
                 .lte('appointment_date',lyistlaDayShift(today,365))
                 .order('appointment_date',{ascending:true}).order('appointment_time',{ascending:true}).limit(500);
@@ -3994,7 +3994,7 @@ let data = loadData();
                         .eq('block_date',date)
                         .order('start_time'),
                     supabaseClient.from('lystla_appointments')
-                        .select('id,client_name,client_phone,appointment_date,appointment_time,duration_minutes,status,notes,service_id')
+                        .select('id,client_name,client_phone,appointment_date,appointment_time,duration_minutes,status,notes,service_id,staff_id,chair_id')
                         .eq('appointment_date',date)
                         .order('appointment_time')
                 ]);
