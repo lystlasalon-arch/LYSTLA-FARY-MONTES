@@ -304,3 +304,17 @@ begin
   return appointment_id;
 end;
 $function$;
+
+-- Permisos explícitos: el guard de administración solo se ejecuta con sesión.
+revoke all on function public.lystla_is_admin() from public, anon, authenticated;
+grant execute on function public.lystla_is_admin() to authenticated;
+
+-- RPC públicas necesarias para consultar disponibilidad y crear reservaciones.
+revoke all on function public.lyistla_available_slots(uuid,date) from public, anon, authenticated;
+grant execute on function public.lyistla_available_slots(uuid,date) to anon, authenticated;
+
+revoke all on function public.lyistla_book_appointment(uuid,date,time without time zone,text,text,text,boolean) from public, anon, authenticated;
+grant execute on function public.lyistla_book_appointment(uuid,date,time without time zone,text,text,text,boolean) to anon, authenticated;
+
+revoke all on function public.lyistla_public_whatsapp() from public, anon, authenticated;
+grant execute on function public.lyistla_public_whatsapp() to anon, authenticated;
