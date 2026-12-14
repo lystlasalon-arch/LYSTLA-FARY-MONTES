@@ -1257,7 +1257,22 @@ let data = loadData();
                 );
 
 
-                fields += '<p class="muted small">Las existencias se administran desde el módulo Inventario para conservar el historial de movimientos.</p>';
+                fields += `
+                    <div class="field">
+                        <label for="field-stock">Cantidad existente</label>
+                        <input
+                            id="field-stock"
+                            name="stock"
+                            type="number"
+                            min="0"
+                            step="1"
+                            inputmode="numeric"
+                            value="${Number(item.stock || 0)}"
+                            required
+                        >
+                        <p class="small muted">Indica cuántas piezas hay actualmente. Si aumentas la cantidad, se registra una entrada; si la reduces, queda registrado un ajuste en Inventario.</p>
+                    </div>
+                `;
 
 
                                 fields += `
@@ -1990,6 +2005,10 @@ let data = loadData();
                     formulario.elements['price'].value
                 );
 
+                const stockSolicitado = esServicio
+                    ? null
+                    : Number(formulario.elements['stock'].value);
+
                 let imagen = formulario.elements[
                     `${prefijo}_image`
                 ].files[0];
@@ -2006,7 +2025,8 @@ let data = loadData();
                 if (
                     !nombre ||
                     !Number.isFinite(precio) ||
-                    precio < 0
+                    precio < 0 ||
+                    (!esServicio && (!Number.isInteger(stockSolicitado) || stockSolicitado < 0))
                 ) {
 
                     showToast(
@@ -2368,12 +2388,46 @@ let data = loadData();
 
                 guardadoCorrecto = true;
 
+                const registroGuardado = resultado.data;
+
+                if (!esServicio) {
+                    const stockAnterior = Number(registroGuardado.stock || 0);
+
+                    if (stockSolicitado > stockAnterior) {
+                        const { error: errorStock } = await supabaseClient.rpc(
+                            'lystla_register_inventory_movement',
+                            {
+                                p_product_id: registroGuardado.id,
+                                p_movement_type: 'entrada',
+                                p_quantity: stockSolicitado - stockAnterior,
+                                p_notes: editorId
+                                    ? 'Entrada desde edición del producto'
+                                    : 'Existencia inicial desde alta del producto'
+                            }
+                        );
+
+                        if (errorStock) throw errorStock;
+                    } else if (stockSolicitado < stockAnterior) {
+                        const { error: errorStock } = await supabaseClient.rpc(
+                            'lystla_register_inventory_movement',
+                            {
+                                p_product_id: registroGuardado.id,
+                                p_movement_type: 'ajuste',
+                                p_quantity: stockSolicitado,
+                                p_notes: 'Ajuste desde edición del producto'
+                            }
+                        );
+
+                        if (errorStock) throw errorStock;
+                    }
+
+                    registroGuardado.stock = stockSolicitado;
+                }
+
 
                 /* =====================================
                    08. ACTUALIZAR DATOS DEL PANEL
                 ===================================== */
-
-                const registroGuardado = resultado.data;
 
                 const nuevoElemento = {
 
