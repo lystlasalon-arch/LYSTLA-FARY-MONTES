@@ -3681,9 +3681,11 @@ let data = loadData();
             const target=document.getElementById('lyistla-live-agenda');
             if(!target)return;
             target.textContent='Consultando citas...';
+            const today = lyistlaLocalToday();
             const {data:items,error}=await supabaseClient.from('lystla_appointments')
                 .select('id,client_name,client_phone,appointment_date,appointment_time,duration_minutes,status,notes,service_id')
-                .gte('appointment_date',lyistlaDayShift(lyistlaLocalToday(),-7))
+                .gte('appointment_date',lyistlaDayShift(today,-365))
+                .lte('appointment_date',lyistlaDayShift(today,365))
                 .order('appointment_date',{ascending:true}).order('appointment_time',{ascending:true}).limit(500);
             if(error){target.textContent='Error al consultar agenda: '+error.message;return;}
             lyistlaAppointments=items||[];
