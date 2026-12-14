@@ -11,6 +11,24 @@ create table if not exists public.lystla_business_settings (
   updated_by uuid references auth.users(id)
 );
 
+-- Impide que una actualización administrativa omita los intervalos de 30 minutos.
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.lystla_appointments'::regclass
+      and conname = 'lystla_appointments_half_hour'
+  ) then
+    alter table public.lystla_appointments
+      add constraint lystla_appointments_half_hour
+      check (
+        extract(minute from appointment_time)::integer % 30 = 0
+        and extract(second from appointment_time) = 0
+      );
+  end if;
+end
+$;
+
 alter table public.lystla_business_settings enable row level security;
 
 drop policy if exists lystla_business_settings_admin_select on public.lystla_business_settings;
