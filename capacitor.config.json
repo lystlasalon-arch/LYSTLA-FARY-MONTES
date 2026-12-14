@@ -1,0 +1,9 @@
+{
+  "appId": "com.lystlasalon.farymontes",
+  "appName": "Lystla Salon",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
