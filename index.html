@@ -1983,6 +1983,32 @@
             return Object.prototype.hasOwnProperty.call(LYSTLA_VIDEO_FILTERS, value)
                 ? LYSTLA_VIDEO_FILTERS[value] : 'none';
         }
+        
+        function prepararMiniaturasVideo(container) {
+            if (!container) return;
+
+            container.querySelectorAll('video.catalog-video:not([poster])').forEach((video) => {
+                if (video.dataset.thumbnailPrepared === 'true') return;
+                video.dataset.thumbnailPrepared = 'true';
+
+                video.addEventListener('loadeddata', () => {
+                    if (video.hasAttribute('poster') || !video.videoWidth || !video.videoHeight) return;
+
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        const context = canvas.getContext('2d');
+                        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        video.setAttribute('poster', canvas.toDataURL('image/jpeg', 0.84));
+                    } catch (error) {
+                        console.warn('No se pudo crear la miniatura del video:', error);
+                    }
+                }, { once: true });
+
+                video.load();
+            });
+        }
 
 
         /* =========================================
@@ -2028,11 +2054,12 @@
                                 <video
                                     class="catalog-video"
                                      style="filter: ${getLyistlaVideoFilter(service.videoFilter)};"
+                                    crossorigin="anonymous"
                                     src="${safe(service.videoUrl)}"
                                     ${service.image ? `poster="${safe(service.image)}"` : ''}
                                     controls
                                     playsinline
-                                    preload="metadata"
+                                    preload="auto"
                                 ></video>
                                 <div class="catalog-video-actions">
                                     <button type="button" class="video-link"
@@ -2069,6 +2096,8 @@
                 }).join('');
 
             }
+
+            prepararMiniaturasVideo(container);
 
             $('service-select').innerHTML = `
                 <option value="">Selecciona un servicio</option>
@@ -2107,11 +2136,12 @@
                         <video
                             class="catalog-video"
                              style="filter: ${getLyistlaVideoFilter(product.videoFilter)};"
+                            crossorigin="anonymous"
                             src="${safe(product.videoUrl)}"
                             ${product.image ? `poster="${safe(product.image)}"` : ''}
                             controls
                             playsinline
-                            preload="metadata"
+                            preload="auto"
                         ></video>
                         <div class="catalog-video-actions">
                             <button type="button" class="video-link"
@@ -2145,6 +2175,8 @@
                 `;
 
             }).join('');
+
+            prepararMiniaturasVideo(container);
 
         }
 
