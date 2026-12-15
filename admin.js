@@ -560,80 +560,75 @@ let data = loadData();
 
             const target = $('products-list');
 
+            if (!target) return;
 
             if (data.products.length === 0) {
-
                 target.innerHTML = `
-
                     <div class="empty">
                         Todavía no hay productos registrados.
                     </div>
-
                 `;
-
                 return;
-
             }
 
+            target.innerHTML = data.products.map((product) => {
 
-            target.innerHTML = data.products.map(
-                (product) => {
+                const photo = product.image_url
+                    ? `
+                        <img
+                            class="product-admin-photo"
+                            src="${escapeHTML(product.image_url)}"
+                            alt="${escapeHTML(product.name || 'Producto')}"
+                            loading="lazy"
+                        >
+                    `
+                    : `
+                        <div class="product-admin-photo product-admin-photo-empty">
+                            Sin fotografía
+                        </div>
+                    `;
 
-                    return `
+                return `
+                    <article class="item product-admin-card">
+                        ${photo}
 
-                        <article class="item">
+                        <div class="product-admin-content">
+                            <div class="item-title">${escapeHTML(product.name)}</div>
 
-                            <div class="item-title">
-                                ${escapeHTML(product.name)}
+                            <div class="item-description product-admin-description">
+                                ${escapeHTML(product.description || 'Sin descripción registrada.')}
                             </div>
 
-                            <div class="item-description">
-                                ${escapeHTML(product.description)}
+                            <div class="product-admin-price">
+                                ${money(product.price)}
                             </div>
 
-                            <div class="item-description">
+                            <div class="item-description product-admin-meta">
+                                Existencias: ${Number(product.stock || 0)}
+                                ·
                                 ${product.active === false ? 'Oculto en tienda' : 'Visible en tienda'}
                             </div>
 
-                            <div class="item-description">
-
-                                ${money(product.price)}
-
-                                ·
-
-                                Existencias:
-                                ${Number(product.stock)}
-
-                            </div>
-
                             <div class="item-actions">
-
                                 <button
                                     class="btn light"
                                     type="button"
                                     data-edit-type="product"
                                     data-edit-id="${escapeHTML(product.id)}"
-                                >
-                                    Editar
-                                </button>
+                                >Editar</button>
 
                                 <button
                                     class="btn danger"
                                     type="button"
                                     data-delete-type="product"
                                     data-delete-id="${escapeHTML(product.id)}"
-                                >
-                                    Eliminar
-                                </button>
-
+                                >Eliminar</button>
                             </div>
+                        </div>
+                    </article>
+                `;
 
-                        </article>
-
-                    `;
-
-                }
-            ).join('');
+            }).join('');
 
         }
 
