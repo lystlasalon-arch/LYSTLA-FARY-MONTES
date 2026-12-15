@@ -420,9 +420,9 @@
             '<div><span>Unidades en existencia</span><strong>' + total + '</strong></div>' +
             '<div><span>Por agotarse (3 o menos)</span><strong>' + low + '</strong></div>';
         list.innerHTML = inventoryProducts.length ? inventoryProducts.map(function (p) {
-            const alert = Number(p.stock) <= 3 && p.active !== false;
-            return '<article class="module-row"><div class="module-row-main"><div class="module-row-title">' + esc(p.name) + '</div><div class="module-row-meta">' + esc(p.category || "General") + ' · ' + money(p.price) + '</div></div><div class="module-row-actions"><strong>' + Number(p.stock) + ' pzas.</strong>' + (alert ? '<span class="status pendiente">Stock bajo</span>' : '<span class="status confirmada">Disponible</span>') + '</div></article>';
-        }).join("") : '<div class="empty">Todavía no hay productos. Primero registra productos en la sección Productos.</div>';
+            const alert = Number(p.stock) <= 3;
+            return '<article class="module-row"><div class="module-row-main"><div class="module-row-title">' + esc(p.name) + '</div><div class="module-row-meta">' + esc(p.category || "General") + ' · ' + money(p.price) + '</div></div><div class="module-row-actions"><strong>' + Number(p.stock) + ' pzas.</strong>' + (alert ? '<span class="status pendiente">Stock bajo</span>' : '<span class="status confirmada">Disponible</span>') + '<button class="btn danger" type="button" data-inventory-delete="' + esc(p.id) + '">Dar de baja</button></div></article>';
+        }).join("") : '<div class="empty">Todavía no hay productos activos. Primero registra productos en la sección Productos.</div>';
         el("inventory-history").innerHTML = inventoryHistory.length ? inventoryHistory.map(function (m) {
             const type = {entrada:"Entrada",salida:"Salida",ajuste:"Ajuste"}[m.movement_type] || m.movement_type;
             return '<article class="module-row"><div class="module-row-main"><div class="module-row-title">' + esc(m.lystla_products && m.lystla_products.name || "Producto") + ' · ' + type + '</div><div class="module-row-meta">' + esc(new Date(m.created_at).toLocaleString("es-MX")) + ' · ' + esc(m.notes || "Sin observaciones") + '</div></div><div class="module-row-actions"><strong>' + m.stock_before + ' → ' + m.stock_after + '</strong></div></article>';
@@ -431,7 +431,7 @@
 
     async function loadInventory() {
         const [productsResult, historyResult] = await Promise.all([
-            supabaseClient.from("lystla_products").select("id,name,category,price,stock,active").order("name"),
+            supabaseClient.from("lystla_products").select("id,name,category,price,stock,active").eq("active",true).order("name"),
             supabaseClient.from("lystla_inventory_movements").select("id,product_id,movement_type,quantity,stock_before,stock_after,notes,created_at,lystla_products(name)").order("created_at",{ascending:false}).limit(100)
         ]);
         if (productsResult.error) throw productsResult.error;
@@ -487,10 +487,28 @@
             const edit = target.closest("[data-staff-edit]");
             const toggle = target.closest("[data-staff-toggle]");
             const chairEdit = target.closest("[data-chair-edit]");
+            const inventoryDelete = target.closest("[data-inventory-delete]");
             const tab = target.closest("[data-tab]");
             if (edit) editStaff(edit.dataset.staffEdit);
             if (toggle) toggleStaff(toggle.dataset.staffToggle,toggle.dataset.active === "true");
             if (chairEdit) editChair(chairEdit.dataset.chairEdit);
+            if (inventoryDelete) {
+                const productId = inventoryDelete.dataset.inventoryDelete;
+                const product = inventoryProducts.find(function (p) { return p.id === productId; });
+                if (product && confirm("¿Dar de baja " + product.name + "? Se conservará todo su historial de inventario.")) {
+                    inventoryDelete.disabled = true;
+                    supabaseClient.from("lystla_products")
+                        .update({active:false,updated_at:new Date().toISOString()})
+                        .eq("id",productId).eq("active",true).select("id")
+                        .then(function (result) {
+                            if (result.error) throw result.error;
+                            if (!result.data || !result.data.length) throw new Error("No se pudo dar de baja el producto.");
+                            return loadInventory();
+                        })
+                        .then(function () { toast("Producto dado de baja. Historial conservado."); })
+                        .catch(function (error) { fail("No se pudo dar de baja el producto",error); inventoryDelete.disabled = false; });
+                }
+            }
             if (tab) {
                 const t = tab.dataset.tab;
                 if (t === "inventario") loadInventory().catch(function (e) { fail("No se pudo cargar inventario",e); });
