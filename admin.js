@@ -2673,6 +2673,7 @@ let data = loadData();
             };
             const config = tables[type];
             if (!config) return;
+
             if (type === 'service') {
                 const { data: linkedAppointments, error: linkedError } = await supabaseClient
                     .from('lystla_appointments')
@@ -2688,10 +2689,34 @@ let data = loadData();
                     return;
                 }
             }
-            if (!confirm('¿Eliminar definitivamente este registro de Supabase?')) return;
 
             const [table, bucket, collection] = config;
             const record = data[collection].find(item => item.id === id);
+
+            if (type === 'product') {
+                if (!confirm('¿Dar de baja este producto? Desaparecerá del catálogo y del inventario activo, pero se conservarán sus movimientos históricos.')) return;
+                try {
+                    const { data: updated, error } = await supabaseClient
+                        .from(table)
+                        .update({ active: false, updated_at: new Date().toISOString() })
+                        .eq('id', id)
+                        .eq('active', true)
+                        .select('id');
+                    if (error) throw error;
+                    if (!updated || updated.length === 0) {
+                        throw new Error('No se pudo dar de baja el producto. Revisa los permisos de Supabase.');
+                    }
+                    data.products = data.products.filter(item => item.id !== id);
+                    saveData();
+                    showToast('Producto dado de baja. Su historial de inventario se conservó.');
+                } catch (error) {
+                    console.error('No se pudo dar de baja el producto:', error);
+                    alert('No se pudo dar de baja: ' + (error.message || error));
+                }
+                return;
+            }
+
+            if (!confirm('¿Eliminar definitivamente este registro de Supabase?')) return;
             try {
                 const { data: deleted, error } = await supabaseClient
                     .from(table).delete().eq('id', id).select('id');
@@ -3767,6 +3792,7 @@ let data = loadData();
                     await supabaseClient
                         .from('lystla_products')
                         .select('*')
+                        .eq('active', true)
                         .order('created_at', {
                             ascending: false
                         });
