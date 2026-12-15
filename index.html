@@ -3485,7 +3485,7 @@ musicaLyistla.addEventListener('pause', () => {
                     );
 
 
-                products = registrosProductos.map((producto) => {
+                products = registrosProductos.filter((producto) => producto.active !== false).map((producto) => {
 
                     return {
 
