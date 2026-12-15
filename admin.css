@@ -778,3 +778,80 @@
         user-select: text;
     }
 }
+
+
+/* =========================================
+   FICHAS VISUALES DE PRODUCTOS EN ADMIN
+========================================= */
+
+.product-admin-card {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 18px;
+    padding: 14px;
+}
+
+.product-admin-photo {
+    display: block;
+    width: 132px;
+    height: 132px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 12px;
+    background: #f1ece8;
+}
+
+.product-admin-photo-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    color: #8b7b78;
+    font-size: 12px;
+    text-align: center;
+}
+
+.product-admin-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    gap: 7px;
+}
+
+.product-admin-description {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.product-admin-price {
+    color: var(--plum, #65434e);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.product-admin-meta {
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .product-admin-card {
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: 12px;
+        padding: 11px;
+    }
+
+    .product-admin-photo {
+        width: 96px;
+        height: 112px;
+    }
+
+    .product-admin-price {
+        font-size: 17px;
+    }
+
+    .product-admin-card .item-actions {
+        flex-wrap: wrap;
+    }
+}
